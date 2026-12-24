@@ -1,12 +1,14 @@
 /**
- * talk-detail.js — Talk detail page (/talks/:slug).
+ * talk-detail.js — M3 Talk detail page (/talks/:slug).
  *
  * Loads GET /api/talks/:slug and renders the header, metadata, abstract
- * (escape-first Markdown + KaTeX), click-to-load YouTube facade, slides link
- * and the series link. All API text is untrusted.
+ * (escape-first Markdown + KaTeX), click-to-load YouTube facade, validated
+ * slides link and the series link. All API text is untrusted.
  */
 
 import { getTalk, ApiError } from '../api.js';
+import { initShell } from '../nav.js';
+import { initStackSheets } from '../stack.js';
 import { renderRichText } from '../math.js';
 import {
   clear,
@@ -19,14 +21,11 @@ import {
   setHidden,
   typesetWhenReady,
 } from './shared.js';
-
-function cleanText(value) {
-  return typeof value === 'string' ? value.trim() : '';
-}
+import { clean } from './ui.js';
 
 function appendMeta(dl, label, value) {
   if (!dl) return;
-  const text = cleanText(value);
+  const text = clean(value);
   if (!text) return;
   const item = document.createElement('div');
   item.className = 'detail-meta__item';
@@ -40,6 +39,8 @@ function appendMeta(dl, label, value) {
 
 function init() {
   if (typeof document === 'undefined') return;
+
+  initShell({ activePage: 'talks', chapterLabel: 'Talks' });
 
   const loadingEl = document.querySelector('[data-talk-loading]');
   const errorEl = document.querySelector('[data-talk-error]');
@@ -58,6 +59,8 @@ function init() {
   const seriesLinkEl = document.querySelector('[data-talk-series-link]');
 
   if (!loadingEl && !errorEl && !contentEl && !titleEl) return;
+
+  initStackSheets();
 
   const showError = (message, docTitle) => {
     setHidden(loadingEl, true);
@@ -97,7 +100,7 @@ function init() {
 
       // Series badge
       if (seriesEl) {
-        const seriesName = cleanText(talk.series_name);
+        const seriesName = clean(talk.series_name);
         if (seriesName) {
           seriesEl.textContent = seriesName;
           seriesEl.className = 'badge badge--cobalt';
@@ -109,10 +112,10 @@ function init() {
       }
 
       // Speaker + affiliation
-      const speakerName = cleanText(talk.speaker_name);
+      const speakerName = clean(talk.speaker_name);
       if (speakerEl) speakerEl.textContent = speakerName;
       if (affiliationEl) {
-        const affil = cleanText(talk.speaker_affiliation);
+        const affil = clean(talk.speaker_affiliation);
         if (affil) {
           affiliationEl.textContent = affil;
           setHidden(affiliationEl, false);
@@ -127,9 +130,9 @@ function init() {
         clear(metaEl);
         const delivered = formatDateIfValid(talk.delivered_on);
         if (delivered) appendMeta(metaEl, 'Date', delivered);
-        const venue = cleanText(talk.venue);
+        const venue = clean(talk.venue);
         if (venue) appendMeta(metaEl, 'Venue', venue);
-        const seriesName = cleanText(talk.series_name);
+        const seriesName = clean(talk.series_name);
         if (seriesName) appendMeta(metaEl, 'Series', seriesName);
       }
 
@@ -146,7 +149,7 @@ function init() {
         }
       }
 
-      // YouTube video facade (only for a valid 11-char id)
+      // YouTube video facade (only for a valid 11-char id; loads youtube-nocookie on click)
       const facade = createVideoFacade(talk.youtube_id, titleText || 'this talk');
       if (facade && videoEl) {
         clear(videoEl);
@@ -158,12 +161,12 @@ function init() {
       }
 
       // Slides link (validated http(s) only)
-      const slidesLink = externalLink(talk.slides_url, 'btn btn--secondary btn--sm', 'Slides');
+      const slidesLink = externalLink(talk.slides_url, 'ihb ihb--tonal ihb--sm');
       if (slidesLink && slidesEl) {
         slidesEl.href = slidesLink.href;
         slidesEl.target = '_blank';
         slidesEl.rel = 'noopener noreferrer';
-        slidesEl.textContent = 'Slides';
+        slidesEl.innerHTML = `<span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Slides</span></span><span class="ihb__hover" aria-hidden="true">Slides ↗</span>`;
         setHidden(slidesSection, false);
       } else {
         setHidden(slidesSection, true);
@@ -171,9 +174,9 @@ function init() {
 
       // Series link
       if (seriesLinkEl) {
-        const seriesSlug = cleanText(talk.series_slug);
+        const seriesSlug = clean(talk.series_slug);
         if (isSafeSlug(seriesSlug)) {
-          const seriesName = cleanText(talk.series_name);
+          const seriesName = clean(talk.series_name);
           seriesLinkEl.href = `/talks/?series=${encodeURIComponent(seriesSlug)}`;
           seriesLinkEl.textContent = `More from ${seriesName || 'this series'}`;
           setHidden(seriesLinkEl, false);

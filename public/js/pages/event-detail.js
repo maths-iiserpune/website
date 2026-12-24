@@ -1,13 +1,15 @@
 /**
- * event-detail.js — Event detail page (/events/:slug).
+ * event-detail.js — M3 Event detail page (/events/:slug).
  *
  * Loads GET /api/events/:slug and renders the header, metadata, registration
- * link, summary, poster and ordered sessions (with click-to-load YouTube
- * facades and slides links). Every text field is untrusted and inserted with
- * `textContent` / `renderRichText`.
+ * link, summary, poster and ordered sessions (multi-day sessions, click-to-load
+ * YouTube facades, validated slides links). Every text field is untrusted and
+ * inserted with `textContent` / `renderRichText` (escape-first + KaTeX).
  */
 
 import { getEvent, ApiError } from '../api.js';
+import { initShell } from '../nav.js';
+import { initStackSheets } from '../stack.js';
 import { renderRichText } from '../math.js';
 import {
   clear,
@@ -22,14 +24,11 @@ import {
   statusMeta,
   typesetWhenReady,
 } from './shared.js';
-
-function cleanText(value) {
-  return typeof value === 'string' ? value.trim() : '';
-}
+import { clean } from './ui.js';
 
 function appendMeta(dl, label, value) {
   if (!dl) return;
-  const text = cleanText(value);
+  const text = clean(value);
   if (!text) return;
   const item = document.createElement('div');
   item.className = 'detail-meta__item';
@@ -43,25 +42,25 @@ function appendMeta(dl, label, value) {
 
 function buildSession(session) {
   const li = document.createElement('li');
-  li.className = 'session';
+  li.className = 'session-card';
 
   const head = document.createElement('div');
-  head.className = 'session__head';
+  head.className = 'session-card__head';
 
   const title = document.createElement('h3');
-  title.className = 'session__title';
+  title.className = 'session-card__title';
   title.textContent = typeof session.title === 'string' ? session.title : '';
   head.appendChild(title);
 
   const slotText = session.starts_at ? formatDateTime(session.starts_at) : '';
   if (slotText) {
     const slot = document.createElement('span');
-    slot.className = 'session__slot';
+    slot.className = 'session-card__slot';
     slot.textContent = slotText;
     head.appendChild(slot);
   }
 
-  const kind = cleanText(session.kind);
+  const kind = clean(session.kind);
   if (kind) {
     const badge = document.createElement('span');
     badge.className = 'badge';
@@ -71,10 +70,10 @@ function buildSession(session) {
 
   li.appendChild(head);
 
-  const speaker = cleanText(session.speaker_name);
+  const speaker = clean(session.speaker_name);
   if (speaker) {
     const p = document.createElement('p');
-    p.className = 'session__speaker';
+    p.className = 'session-card__speaker';
     p.textContent = speaker;
     li.appendChild(p);
   }
@@ -82,31 +81,33 @@ function buildSession(session) {
   const abstractMd = typeof session.abstract_md === 'string' ? session.abstract_md : '';
   if (abstractMd.trim() !== '') {
     const abstract = document.createElement('div');
-    abstract.className = 'session__abstract prose';
+    abstract.className = 'session-card__abstract';
     li.appendChild(abstract);
     renderRichText(abstract, abstractMd);
   }
 
-  const facade = createVideoFacade(session.youtube_id, cleanText(session.title) || 'this session');
+  const facade = createVideoFacade(session.youtube_id, clean(session.title) || 'this session');
   if (facade) {
     const wrap = document.createElement('div');
-    wrap.className = 'session__media';
+    wrap.className = 'session-card__media';
     wrap.appendChild(facade);
     li.appendChild(wrap);
   }
 
-  const slidesLink = externalLink(session.slides_url, 'file-link', 'Slides');
+  const slidesLink = externalLink(session.slides_url, 'ihb ihb--tonal ihb--sm');
   if (slidesLink) {
+    slidesLink.innerHTML =
+      '<span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Slides</span></span><span class="ihb__hover" aria-hidden="true">Slides ↗</span>';
     const wrap = document.createElement('div');
-    wrap.className = 'session__slides';
+    wrap.className = 'session-card__slides';
     wrap.appendChild(slidesLink);
     li.appendChild(wrap);
   }
 
-  const venue = cleanText(session.venue);
+  const venue = clean(session.venue);
   if (venue) {
     const p = document.createElement('p');
-    p.className = 'meta session__venue';
+    p.className = 'session-card__venue';
     p.textContent = venue;
     li.appendChild(p);
   }
@@ -116,6 +117,8 @@ function buildSession(session) {
 
 function init() {
   if (typeof document === 'undefined') return;
+
+  initShell({ activePage: 'events', chapterLabel: 'Events' });
 
   const loadingEl = document.querySelector('[data-event-loading]');
   const errorEl = document.querySelector('[data-event-error]');
@@ -133,6 +136,8 @@ function init() {
 
   // Not an event detail page: do nothing.
   if (!loadingEl && !errorEl && !contentEl && !titleEl) return;
+
+  initStackSheets();
 
   const showError = (message, docTitle) => {
     setHidden(loadingEl, true);
@@ -171,7 +176,7 @@ function init() {
 
       // Series badge
       if (seriesEl) {
-        const seriesName = cleanText(event.series_name);
+        const seriesName = clean(event.series_name);
         if (seriesName) {
           seriesEl.textContent = seriesName;
           seriesEl.className = 'badge badge--cobalt';
@@ -196,24 +201,25 @@ function init() {
       // Meta list
       if (metaEl) {
         clear(metaEl);
-        const hasRange = cleanText(event.starts_at) || cleanText(event.ends_at);
+        const hasRange = clean(event.starts_at) || clean(event.ends_at);
         if (hasRange) {
           appendMeta(metaEl, 'Date', formatDateRange(event.starts_at, event.ends_at));
         }
         if (event.edition_year !== null && event.edition_year !== undefined && event.edition_year !== '') {
           appendMeta(metaEl, 'Year', String(event.edition_year));
         }
-        const venue = cleanText(event.venue);
+        const venue = clean(event.venue);
         if (venue) appendMeta(metaEl, 'Venue', venue);
-        const seriesName = cleanText(event.series_name);
+        const seriesName = clean(event.series_name);
         if (seriesName) appendMeta(metaEl, 'Series', seriesName);
       }
 
-      // Registration
+      // Registration (http(s) allowlist only)
       if (registrationEl) {
         clear(registrationEl);
-        const register = externalLink(event.registration_url, 'btn btn--primary', 'Register');
+        const register = externalLink(event.registration_url, 'ihb ihb--primary');
         if (register) {
+          register.innerHTML = `<span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Register</span></span><span class="ihb__hover" aria-hidden="true">Register ↗</span>`;
           registrationEl.appendChild(register);
           setHidden(registrationEl, false);
         } else {

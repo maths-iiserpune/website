@@ -1,0 +1,97 @@
+/*
+ * Maths Club IISER Pune — Design Tokens (Material 3 Mint-Teal Tonal System)
+ * Exact palette anchors:
+ *   Soft Mint:    #CFE5D5
+ *   Pastel Green: #B8D6B2
+ *   Aqua Breeze:  #A6D2C8
+ *   Seafoam:      #8FC6B7
+ *   Teal Mist:    #6EA89E
+ */
+
+:root {
+  --palette-soft-mint: #CFE5D5;
+  --palette-pastel-green: #B8D6B2;
+  --palette-aqua-breeze: #A6D2C8;
+  --palette-seafoam: #8FC6B7;
+  --palette-teal-mist: #6EA89E;
+
+  /* Light Mode Tonal Surfaces */
+  --m3-bg: #F3F7F4;
+  --m3-surface-low: #E9F1EC;
+  --m3-surface: #FFFFFF;
+  --m3-surface-high: #DFEAE3;
+  --m3-primary: #1F5E57;
+  --m3-primary-hover: #174944;
+  --m3-on-primary: #FFFFFF;
+  --m3-primary-container: #CFE5D5;
+  --m3-on-primary-container: #0E3530;
+
+  /* Ink Hierarchy */
+  --m3-ink: #10201E;
+  --m3-ink-muted: #3A514D;
+  --m3-ink-subtle: #516B66;
+  --m3-divider: rgba(16, 32, 30, 0.08);
+  --m3-header-solid: #F4F8F5;
+  --tone-upcoming: #195D54;
+
+  /* Stacked Sheet Progression */
+  --sheet-hero: #F4F8F5;
+  --sheet-events: #E6F2EB;
+  --sheet-talks: #DCECE9;
+  --sheet-publications: #E8F2E4;
+  --sheet-footer: #D8E8E3;
+
+  /* Shadows & Depth */
+  --m3-shadow-soft: 0 12px 32px -14px rgba(16, 52, 46, 0.11), 0 2px 8px -2px rgba(16, 52, 46, 0.04);
+  --m3-shadow-lift: 0 22px 44px -16px rgba(16, 52, 46, 0.16), 0 6px 14px -4px rgba(16, 52, 46, 0.05);
+  --m3-sheet-shadow: 0 -22px 48px -18px rgba(13, 46, 41, 0.15), 0 -4px 12px -4px rgba(13, 46, 41, 0.05);
+  --m3-pushback-veil: rgba(14, 42, 37, 0.24);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Layout */
+  --container-max: 1200px;
+  --header-height: 72px;
+  --sheet-radius: 44px;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --m3-bg: #0B1413;
+  --m3-surface-low: #101E1C;
+  --m3-surface: #152523;
+  --m3-surface-high: #1D312E;
+  --m3-primary: #8FC6B7;
+  --m3-primary-hover: #A6D2C8;
+  --m3-on-primary: #0B1D1A;
+  --m3-primary-container: #1F443E;
+  --m3-on-primary-container: #CFE5D5;
+
+  --m3-ink: #E7F1ED;
+  --m3-ink-muted: #B9CEC8;
+  --m3-ink-subtle: #8CA9A2;
+  --m3-divider: rgba(207, 229, 213, 0.11);
+  --m3-header-solid: #0B1413;
+  --tone-upcoming: #8FC6B7;
+
+  --sheet-hero: #0B1413;
+  --sheet-events: #10201D;
+  --sheet-talks: #122625;
+  --sheet-publications: #15261F;
+  --sheet-footer: #0E1B1A;
+
+  --m3-shadow-soft: 0 14px 36px -14px rgba(0, 0, 0, 0.5), 0 2px 10px -2px rgba(0, 0, 0, 0.25);
+  --m3-shadow-lift: 0 24px 48px -16px rgba(0, 0, 0, 0.65), 0 6px 16px -4px rgba(0, 0, 0, 0.35);
+  --m3-sheet-shadow: 0 -24px 52px -16px rgba(0, 0, 0, 0.55), 0 -4px 14px -4px rgba(0, 0, 0, 0.3);
+  --m3-pushback-veil: rgba(4, 10, 9, 0.55);
+}
+
+@media (max-width: 639px) {
+  :root {
+    --sheet-radius: 32px;
+  }
+}

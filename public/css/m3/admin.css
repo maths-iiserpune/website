@@ -1,0 +1,482 @@
+/* ==========================================================================
+   Admin — private dashboard at /admin/ (noindex, not linked from public nav)
+   Built on the M3 token variables (public/css/m3/tokens.css + base.css).
+   Public pages never load this file.
+   ========================================================================== */
+
+[hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   Header — minimal branded bar (brand + Admin label); nav.js is NOT loaded
+   -------------------------------------------------------------------------- */
+
+.site-main { flex: 1; }
+
+.admin-header {
+  background: var(--m3-header-solid);
+  border-bottom: 1px solid var(--m3-divider);
+}
+
+.admin-header__inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--header-height);
+}
+
+.admin-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--m3-ink);
+}
+
+.admin-header .brand__crest { width: 32px; height: 32px; }
+.admin-header .brand__name { font-size: 16px; letter-spacing: -0.01em; }
+
+/* Panel card (login form card). */
+.card {
+  background: var(--m3-surface);
+  border-radius: 26px;
+  box-shadow: var(--m3-shadow-soft);
+}
+
+.card--padded { padding: 26px; }
+
+/* --------------------------------------------------------------------------
+   Buttons (M3 pills)
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-settle), color 180ms var(--ease-settle),
+    transform 180ms var(--ease-settle);
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn--primary { background: var(--m3-primary); color: var(--m3-on-primary); }
+.btn--primary:hover { background: var(--m3-primary-hover); }
+
+.btn--secondary {
+  background: var(--m3-surface);
+  color: var(--m3-ink);
+  box-shadow: var(--m3-shadow-soft);
+}
+.btn--secondary:hover { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+
+.btn--ghost { background: transparent; color: var(--m3-primary); }
+.btn--ghost:hover { background: var(--m3-surface-high); }
+
+.btn--sm { min-height: 34px; padding: 0 14px; font-size: 13px; }
+.btn--block { width: 100%; }
+
+.btn:disabled,
+.btn[aria-disabled='true'] { opacity: 0.55; pointer-events: none; }
+
+/* --------------------------------------------------------------------------
+   Badges & status pills
+   -------------------------------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--m3-surface-high);
+  color: var(--m3-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge--neutral { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+
+/* --------------------------------------------------------------------------
+   Forms & fields
+   -------------------------------------------------------------------------- */
+
+.field { display: grid; gap: 6px; min-width: 0; }
+
+.field__label {
+  color: var(--m3-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.field__hint { color: var(--m3-ink-subtle); font-size: 12.5px; line-height: 1.5; }
+.field__error { color: #8C2A21; font-size: 12.5px; font-weight: 600; }
+.dark .field__error { color: #F2A7A0; }
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--m3-divider);
+  border-radius: 14px;
+  background: var(--m3-surface);
+  color: var(--m3-ink);
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 1.4;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.input::placeholder,
+.textarea::placeholder { color: var(--m3-ink-subtle); }
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  outline: 2px solid var(--m3-primary);
+  outline-offset: 1px;
+}
+
+.textarea { min-height: 7rem; resize: vertical; }
+
+.select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23516B66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+.input[aria-invalid='true'],
+.textarea[aria-invalid='true'],
+.select[aria-invalid='true'] { border-color: #B42318; }
+
+/* --------------------------------------------------------------------------
+   Sign-in view
+   -------------------------------------------------------------------------- */
+
+.admin-login { padding-block: clamp(2.5rem, 8vw, 5rem) 3rem; }
+
+.admin-login__card {
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: 30px 28px;
+  border-radius: 28px;
+  background: var(--m3-surface);
+  box-shadow: var(--m3-shadow-soft);
+}
+
+.admin-login__title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.admin-login__lead {
+  margin-bottom: 22px;
+  color: var(--m3-ink-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.admin-login__form { display: grid; gap: 18px; }
+
+/* --------------------------------------------------------------------------
+   Workspace shell
+   -------------------------------------------------------------------------- */
+
+.admin-workspace {
+  padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(2.5rem, 6vw, 4rem);
+}
+
+.admin-workspace__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.admin-workspace__title {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+}
+
+/* Tabs */
+.tabs,
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding-bottom: 4px;
+}
+
+.tab {
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: var(--m3-surface);
+  color: var(--m3-ink-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background-color 200ms var(--ease-settle), color 200ms var(--ease-settle);
+}
+
+.tab:hover { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+
+.tab[aria-selected='true'] { background: var(--m3-primary); color: var(--m3-on-primary); }
+
+/* --------------------------------------------------------------------------
+   Tab panels
+   -------------------------------------------------------------------------- */
+
+.tab-panel { padding-top: 26px; }
+.admin-panel { min-width: 0; }
+
+.admin-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 10px;
+}
+
+.admin-panel__title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.admin-panel__hint {
+  margin-bottom: 18px;
+  max-width: 68ch;
+  color: var(--m3-ink-muted);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.admin-list { display: grid; gap: 12px; min-width: 0; }
+.admin-list > * { min-width: 0; }
+
+.admin-hint {
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--m3-surface-low);
+  color: var(--m3-ink-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 18px 22px;
+  border-radius: 22px;
+  background: var(--m3-surface);
+  box-shadow: var(--m3-shadow-soft);
+}
+
+.admin-row__main { flex: 1 1 16rem; min-width: 0; display: grid; gap: 2px; }
+
+.admin-row__title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.admin-row__meta {
+  color: var(--m3-ink-subtle);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-row__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.admin-status {
+  margin-top: 12px;
+  color: var(--m3-ink-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-status:empty { display: none; }
+.admin-status[data-state='ok'] { color: var(--m3-primary); }
+.admin-status[data-state='error'] { color: #B42318; }
+.dark .admin-status[data-state='error'] { color: #F2A7A0; }
+
+/* --------------------------------------------------------------------------
+   Item forms (event-form, talk-form, … built/revealed by admin.js)
+   -------------------------------------------------------------------------- */
+
+.admin-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+  padding: 24px;
+  border-radius: 26px;
+  background: var(--m3-surface);
+  box-shadow: var(--m3-shadow-soft);
+}
+
+.admin-form__title {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.admin-form__fields { display: grid; gap: 16px; min-width: 0; }
+.admin-form__fields:empty { display: none; }
+.admin-form__error { margin: 0; }
+.admin-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-grid__full { grid-column: 1 / -1; }
+
+.admin-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--m3-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.admin-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--m3-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Settings — search-index tool card
+   -------------------------------------------------------------------------- */
+
+.aside-card {
+  display: grid;
+  gap: 10px;
+  padding: 24px 26px;
+  border-radius: 24px;
+  background: var(--m3-surface);
+  box-shadow: var(--m3-shadow-soft);
+}
+
+.aside-card__title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--m3-ink-subtle);
+}
+
+.aside-card__value {
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--m3-ink-muted);
+}
+
+.admin-tools { margin-top: 24px; }
+.admin-tools > .btn { justify-self: start; }
+.admin-tools .admin-status { margin-top: 0; }
+
+/* --------------------------------------------------------------------------
+   Annual Handover & Update Checklist (native <details>)
+   -------------------------------------------------------------------------- */
+
+.admin-checklist {
+  margin-top: 40px;
+  border-radius: 24px;
+  background: var(--m3-surface);
+  box-shadow: var(--m3-shadow-soft);
+  overflow: hidden;
+}
+
+.admin-checklist__summary {
+  padding: 18px 24px;
+  min-height: 48px;
+  color: var(--m3-ink);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.admin-checklist__summary:hover { color: var(--m3-primary); }
+.admin-checklist__summary::marker { color: var(--m3-ink-subtle); }
+.admin-checklist[open] .admin-checklist__summary { border-bottom: 1px solid var(--m3-divider); }
+
+.admin-checklist__body { padding: 18px 24px 24px; }
+
+.admin-checklist__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 1.375rem;
+  list-style: decimal;
+  color: var(--m3-ink);
+  font-size: 14px;
+  line-height: 1.68;
+}
+
+.admin-checklist__list li::marker { color: var(--m3-ink-subtle); }
+.admin-checklist__list strong { font-weight: 600; }
+
+.admin-checklist code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--m3-surface-low);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   Small screens
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .admin-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-form { padding: 18px; }
+  .admin-checklist__summary { padding: 14px 18px; font-size: 18px; }
+  .admin-checklist__body { padding: 16px 18px; }
+}

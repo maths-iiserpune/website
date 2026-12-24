@@ -1,251 +1,282 @@
 /**
- * home.js — Home page wiring (GET /api/home).
+ * home.js — Ported home page (M3 layout) wired to GET /api/home.
  *
- * Renders announcements, upcoming/recent events, recent talks and the
- * Axiomathica registration CTA. Every API text field is treated as untrusted:
- * text is assigned via `textContent` and Markdown via `renderRichText`.
- * Missing hooks fail silently (no console errors).
+ * Renders:
+ *   - pinned announcements (Markdown + KaTeX via renderRichText)
+ *   - upcoming / recent events (/events/<slug> cards)
+ *   - recent talks with series filter pills (server-filtered /api/talks)
+ *   - the Axiomathica registration CTA from site_settings
+ *
+ * All API text is untrusted and escaped before markup insertion.
  */
 
-import { getHome, ApiError } from '../api.js';
+import { getHome, getTalks } from '../api.js';
+import { initShell } from '../nav.js';
+import { initStackSheets } from '../stack.js';
 import { renderRichText } from '../math.js';
 import {
   AXO_SETTING_KEYS,
-  buildEventCard,
-  buildTalkCard,
   clear,
-  el,
-  emptyNote,
-  externalLink,
   isHttpUrl,
-  setHidden,
   typesetWhenReady,
 } from './shared.js';
+import { clean, esc, eventCard, note, talkRow } from './ui.js';
+
+const TALK_SERIES = [
+  { slug: 'student-talks', name: 'Student Talks' },
+  { slug: 'lets-talk-math', name: "Let's Talk Math" },
+  { slug: 'ms-talk-series', name: 'MS Talk Series' },
+  { slug: 'pi-day-talks', name: 'π-Day Talks' },
+  { slug: 'professor-talks', name: 'Professor Talks' },
+  { slug: 'polya-collective-talks', name: 'Pólya Collective Talks' },
+];
 
 function asItems(value) {
   return Array.isArray(value) ? value.filter((item) => item && typeof item === 'object') : [];
 }
 
-function cleanText(value) {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
 /* -------------------------------------------------------------------------- */
-/* Announcements                                                              */
+/* Announcements                                                               */
 /* -------------------------------------------------------------------------- */
-
-function buildAnnouncement(announcement) {
-  const pinned = Boolean(announcement.pinned);
-  const article = el('article', { className: pinned ? 'notice' : 'notice notice--info' });
-
-  article.appendChild(
-    el('span', {
-      className: 'notice__label',
-      text: pinned ? 'Pinned' : 'Announcement',
-    })
-  );
-  article.appendChild(
-    el('h3', {
-      className: 'notice__title',
-      text: typeof announcement.title === 'string' ? announcement.title : '',
-    })
-  );
-
-  const bodyMd = typeof announcement.body_md === 'string' ? announcement.body_md : '';
-  let body = null;
-  if (bodyMd.trim() !== '') {
-    body = el('div', { className: 'notice__body' });
-    renderRichText(body, bodyMd);
-    article.appendChild(body);
-  }
-
-  const ctaLabel = cleanText(announcement.cta_label);
-  if (ctaLabel && isHttpUrl(announcement.cta_url)) {
-    const link = externalLink(announcement.cta_url, 'btn btn--secondary btn--sm', ctaLabel);
-    if (link) {
-      const actions = el('div', { className: 'notice__actions' });
-      actions.appendChild(link);
-      article.appendChild(actions);
-    }
-  }
-
-  return { article, body };
-}
 
 function renderAnnouncements(section, container, announcements) {
-  if (!container) return;
-  clear(container);
+  if (!section || !container) return;
   const list = asItems(announcements);
+  clear(container);
   if (list.length === 0) {
-    setHidden(section, true);
+    section.hidden = true;
     return;
   }
 
   for (const announcement of list) {
-    const { article } = buildAnnouncement(announcement);
-    container.appendChild(article);
+    const card = document.createElement('article');
+    card.className = 'announcement';
+    card.innerHTML = `
+      <span class="announcement__label">${announcement.pinned ? 'Pinned' : 'Announcement'}</span>
+      <h3 class="announcement__title">${esc(announcement.title)}</h3>
+    `;
+    const bodyMd = typeof announcement.body_md === 'string' ? announcement.body_md : '';
+    const body = document.createElement('div');
+    body.className = 'announcement__body';
+    if (bodyMd.trim() !== '') {
+      renderRichText(body, bodyMd);
+      card.appendChild(body);
+    }
+    const ctaLabel = clean(announcement.cta_label);
+    if (ctaLabel && isHttpUrl(announcement.cta_url)) {
+      const actions = document.createElement('div');
+      actions.className = 'announcement__actions';
+      const link = document.createElement('a');
+      link.className = 'ihb ihb--tonal ihb--sm';
+      link.href = announcement.cta_url.trim();
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.innerHTML = `<span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">${esc(
+        ctaLabel
+      )}</span></span><span class="ihb__hover" aria-hidden="true">${esc(ctaLabel)} ↗</span>`;
+      actions.appendChild(link);
+      card.appendChild(actions);
+    }
+    container.appendChild(card);
   }
-  setHidden(section, false);
+  section.hidden = false;
   typesetWhenReady(container);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Axiomathica CTA (site_settings from /api/home)                             */
+/* Events                                                                      */
 /* -------------------------------------------------------------------------- */
 
-function hasAxoSettings(settings) {
-  return AXO_SETTING_KEYS.some((key) => Object.prototype.hasOwnProperty.call(settings, key));
-}
-
-function buildAxoCard({ headingText, bodyText, actions }) {
-  const card = el('div', { className: 'card card--padded' });
-  card.appendChild(el('h3', { className: 'card__title card__title--sm', text: headingText }));
-  card.appendChild(el('p', { className: 'card__text card__text--full', text: bodyText }));
-  if (actions.length > 0) {
-    const row = el('div', { className: 'card__actions' });
-    for (const action of actions) {
-      if (action) row.appendChild(action);
-    }
-    card.appendChild(row);
-  }
-  return card;
-}
-
-function internalButton(href, className, text) {
-  const anchor = document.createElement('a');
-  anchor.className = className;
-  anchor.href = href;
-  anchor.textContent = text;
-  return anchor;
-}
-
-function renderHomeAxiomathica(container, settings) {
-  const yearRaw = cleanText(settings.axiomathica_year).slice(0, 16);
-  const year = /^\d{4}$/.test(yearRaw) ? yearRaw : '';
-  const headingText = year ? `Axiomathica ${year}` : 'Axiomathica';
-
-  const isOpen = settings.axiomathica_registration_open === '1';
-  const regUrl = settings.axiomathica_registration_url;
-  const label = cleanText(settings.axiomathica_registration_label).slice(0, 80);
-
-  let card;
-  if (isOpen && isHttpUrl(regUrl)) {
-    const applyLink = externalLink(regUrl, 'btn btn--primary', label || 'Apply now');
-    const moreLink = internalButton('/axiomathica/', 'btn btn--secondary', 'Learn about Axiomathica');
-    card = buildAxoCard({
-      headingText,
-      bodyText: 'Registrations are open.',
-      actions: [applyLink, moreLink],
-    });
-  } else {
-    const moreLink = internalButton('/axiomathica/', 'btn btn--secondary', 'Learn about Axiomathica');
-    card = buildAxoCard({
-      headingText,
-      bodyText: 'Registrations are currently closed.',
-      actions: [moreLink],
-    });
-  }
-
-  clear(container);
-  container.appendChild(card);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Lists                                                                      */
-/* -------------------------------------------------------------------------- */
-
-function renderEventList(container, events, emptyText) {
+function renderEventGroup(container, events, emptyText) {
   if (!container) return;
   clear(container);
   const list = asItems(events);
   if (list.length === 0) {
-    emptyNote(container, emptyText);
+    note(container, emptyText);
     return;
   }
-  for (const event of list) {
-    const card = buildEventCard(event);
-    if (card) container.appendChild(card);
-  }
+  const grid = document.createElement('div');
+  grid.className = 'events-grid';
+  for (const event of list) grid.appendChild(eventCard(event));
+  container.appendChild(grid);
 }
 
-function renderTalkList(container, talks, emptyText) {
+/* -------------------------------------------------------------------------- */
+/* Talks                                                                       */
+/* -------------------------------------------------------------------------- */
+
+function renderTalkRows(container, talks, emptyText) {
   if (!container) return;
   clear(container);
   const list = asItems(talks);
   if (list.length === 0) {
-    emptyNote(container, emptyText);
+    note(container, emptyText);
     return;
   }
-  for (const talk of list) {
-    const card = buildTalkCard(talk, { excerptLimit: 140 });
-    if (card) container.appendChild(card);
+  for (const talk of list.slice(0, 12)) {
+    container.appendChild(talkRow(talk));
   }
 }
 
 /* -------------------------------------------------------------------------- */
-/* Init                                                                       */
+/* Axiomathica CTA                                                             */
 /* -------------------------------------------------------------------------- */
 
-async function init() {
+function hasAxoSettings(settings) {
+  return (
+    settings &&
+    typeof settings === 'object' &&
+    !Array.isArray(settings) &&
+    AXO_SETTING_KEYS.some((key) => Object.prototype.hasOwnProperty.call(settings, key))
+  );
+}
+
+function renderAxoPanel(panel, settings) {
+  if (!panel || !hasAxoSettings(settings)) return;
+
+  const yearRaw = clean(settings.axiomathica_year).slice(0, 16);
+  const year = /^\d{4}$/.test(yearRaw) ? yearRaw : '';
+  const isOpen = settings.axiomathica_registration_open === '1';
+  const regUrl = settings.axiomathica_registration_url;
+  const label = clean(settings.axiomathica_registration_label).slice(0, 80);
+
+  const facts = [];
+  if (year) facts.push(`Edition ${year}`);
+  const dateEl = clean(settings.axiomathica_exam_date);
+  if (dateEl) facts.push(`Exam ${dateEl}`);
+  const fee = clean(settings.axiomathica_fee).slice(0, 40);
+  if (fee) facts.push(`Fee ${fee}`);
+
+  let actionHtml = '';
+  if (isOpen && isHttpUrl(regUrl)) {
+    actionHtml = `<a class="ihb ihb--primary ihb--sm" href="${esc(regUrl)}" target="_blank" rel="noopener noreferrer">
+        <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">${esc(
+          label || 'Apply now'
+        )}</span></span>
+        <span class="ihb__hover" aria-hidden="true">${esc(label || 'Apply now')} ↗</span>
+      </a>`;
+  } else {
+    actionHtml = `<a class="ihb ihb--tonal ihb--sm" href="/axiomathica/">
+        <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">See past papers</span></span>
+        <span class="ihb__hover" aria-hidden="true">See past papers →</span>
+      </a>`;
+  }
+
+  panel.innerHTML = `
+    <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--m3-divider)">
+      <p style="font-size:13px;font-weight:600;color:var(--m3-on-primary-container);margin-bottom:8px">${
+        isOpen ? 'Registrations open' : 'Registrations closed'
+      }</p>
+      ${facts.length ? `<p class="font-mono-tabular" style="font-size:12.5px;color:var(--m3-ink-muted)">${esc(facts.join(' · '))}</p>` : ''}
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">${actionHtml}</div>
+    </div>
+  `;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Init                                                                        */
+/* -------------------------------------------------------------------------- */
+
+function init() {
   if (typeof document === 'undefined') return;
 
-  const announcementsSection = document.querySelector('[data-home-announcements-section]');
-  const announcementsEl = document.querySelector('[data-home-announcements]');
-  const upcomingEl = document.querySelector('[data-home-events-upcoming]');
-  const recentEl = document.querySelector('[data-home-events-recent]');
-  const talksEl = document.querySelector('[data-home-talks]');
-  const axiomathicaEl = document.querySelector('[data-home-axiomathica]');
-  const errorEl = document.querySelector('[data-home-error]');
+  initShell({
+    activePage: 'home',
+    scrollSpySections: [
+      { id: 'events', label: 'Events' },
+      { id: 'talks', label: 'Talks' },
+      { id: 'axiomathica', label: 'Axiomathica' },
+      { id: 'about', label: 'About' },
+    ],
+  });
 
-  // Nothing on this page belongs to home.js — fail gracefully.
-  if (
-    !announcementsEl &&
-    !upcomingEl &&
-    !recentEl &&
-    !talksEl &&
-    !axiomathicaEl &&
-    !errorEl
-  ) {
-    return;
-  }
+  const announcementsSection = document.getElementById('home-announcements');
+  const announcementsEl = document.getElementById('home-announcements-list');
+  const upcomingEl = document.getElementById('home-events-upcoming');
+  const recentWrap = document.getElementById('home-events-recent-wrap');
+  const recentEl = document.getElementById('home-events-recent');
+  const talksEl = document.getElementById('home-talks');
+  const filtersEl = document.getElementById('home-talk-filters');
+  const axoPanel = document.getElementById('home-axo-panel');
 
-  let data;
-  try {
-    data = await getHome();
-  } catch (error) {
-    const message =
-      error instanceof ApiError && error.status === 404
-        ? 'The club updates are not available right now.'
-        : 'We couldn\u2019t load the latest club updates. Please refresh in a moment.';
-    if (errorEl) {
-      errorEl.textContent = message;
-      setHidden(errorEl, false);
+  if (upcomingEl) note(upcomingEl, 'Loading events…');
+  if (recentEl) note(recentEl, 'Loading events…');
+  if (talksEl) note(talksEl, 'Loading talks…');
+
+  // Talk series filter pills (server-filtered through /api/talks).
+  let activeSeries = 'all';
+  let talkSeq = 0;
+
+  const loadSeries = async (slug) => {
+    const seq = ++talkSeq;
+    if (slug === 'all') return null;
+    try {
+      const data = await getTalks({ series: slug });
+      if (seq !== talkSeq) return undefined;
+      return data;
+    } catch {
+      if (seq !== talkSeq) return undefined;
+      return null;
     }
-    return;
+  };
+
+  if (filtersEl) {
+    const options = [{ slug: 'all', name: 'All' }, ...TALK_SERIES];
+    for (const option of options) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'filter-pill';
+      button.setAttribute('data-active', option.slug === activeSeries ? 'true' : 'false');
+      button.innerHTML = `<span>${esc(option.name)}</span>`;
+      button.addEventListener('click', async () => {
+        activeSeries = option.slug;
+        filtersEl.querySelectorAll('button').forEach((btn) =>
+          btn.setAttribute('data-active', btn === button ? 'true' : 'false')
+        );
+        if (option.slug === 'all') {
+          renderTalkRows(talksEl, homeTalks, 'No talks published yet.');
+          return;
+        }
+        note(talksEl, 'Loading talks…');
+        const data = await loadSeries(option.slug);
+        if (data === undefined) return;
+        if (data === null) {
+          note(talksEl, 'We couldn’t load talks for this series right now.');
+          return;
+        }
+        renderTalkRows(talksEl, data.items, 'No talks in this series yet.');
+      });
+      filtersEl.appendChild(button);
+    }
   }
 
-  const payload = data && typeof data === 'object' ? data : {};
+  let homeTalks = [];
 
-  renderAnnouncements(announcementsSection, announcementsEl, payload.announcements);
+  getHome()
+    .then((data) => {
+      const payload = data && typeof data === 'object' ? data : {};
 
-  const events = payload.events && typeof payload.events === 'object' ? payload.events : {};
-  renderEventList(upcomingEl, events.upcoming, 'No upcoming events right now.');
-  renderEventList(recentEl, events.recent, 'No recent events yet.');
+      renderAnnouncements(announcementsSection, announcementsEl, payload.announcements);
 
-  const talks = payload.talks && typeof payload.talks === 'object' ? payload.talks : {};
-  renderTalkList(talksEl, talks.recent, 'No talks published yet.');
+      const events = payload.events && typeof payload.events === 'object' ? payload.events : {};
+      renderEventGroup(upcomingEl, events.upcoming, 'No upcoming events right now.');
+      renderEventGroup(recentEl, events.recent, 'No past events archived yet.');
+      if (recentWrap) recentWrap.hidden = asItems(events.recent).length === 0;
 
-  if (
-    axiomathicaEl &&
-    payload.settings &&
-    typeof payload.settings === 'object' &&
-    !Array.isArray(payload.settings) &&
-    hasAxoSettings(payload.settings)
-  ) {
-    renderHomeAxiomathica(axiomathicaEl, payload.settings);
-  }
+      const talks = payload.talks && typeof payload.talks === 'object' ? payload.talks : {};
+      homeTalks = asItems(talks.recent);
+      renderTalkRows(talksEl, homeTalks, 'No talks published yet.');
+
+      if (axoPanel && payload.settings) renderAxoPanel(axoPanel, payload.settings);
+    })
+    .catch(() => {
+      if (upcomingEl) note(upcomingEl, 'We couldn’t load events right now. Please try again in a moment.');
+      if (recentEl) note(recentEl, 'We couldn’t load events right now.');
+      if (talksEl) note(talksEl, 'We couldn’t load talks right now. Please try again in a moment.');
+    })
+    .finally(() => {
+      initStackSheets();
+    });
 }
 
-init().catch(() => {
-  /* Never surface unhandled rejections to the console. */
-});
+init();

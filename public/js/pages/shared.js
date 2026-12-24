@@ -3,30 +3,22 @@
  * page modules. No DOM access at import time.
  *
  * Security notes:
- *   - `esc()` escapes all five HTML-significant characters; every untrusted
- *     string interpolated into markup goes through it (or `textContent`).
  *   - URL helpers only accept http(s) URLs, static `/assets/...` refs from
  *     the strict allowlist, or conservative internal paths. They never
  *     return an untrusted raw value for use in `href`/`src`.
  */
 
-import { escapeHtml, loadKatex, typesetMath } from '../math.js';
+import { loadKatex, typesetMath } from '../math.js';
 import { posterDataUri } from '../assets.js';
 
 /* -------------------------------------------------------------------------- */
 /* Escaping / validation                                                      */
 /* -------------------------------------------------------------------------- */
 
-/** Escape text for safe interpolation into HTML markup or attribute values. */
-export function esc(value) {
-  return escapeHtml(value);
-}
-
-export const SLUG_RE = /^[a-z0-9-]+$/;
-export const SLUG_MAX = 96;
-export const YEAR_RE = /^(19|20)\d{2}$/;
-export const ACADEMIC_YEAR_RE = /^\d{4}-\d{2}$/;
-export const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const SLUG_RE = /^[a-z0-9-]+$/;
+const SLUG_MAX = 96;
+const YEAR_RE = /^(19|20)\d{2}$/;
+const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 /**
  * Mirror of lib/validate.js `assertSlugFormat`: lowercase letters, digits and
@@ -138,7 +130,7 @@ export function safeInternalPath(value) {
 }
 
 /** Validate a YouTube video id (11 chars, base64url alphabet). */
-export function safeYoutubeId(value) {
+function safeYoutubeId(value) {
   return typeof value === 'string' && YOUTUBE_ID_RE.test(value) ? value : null;
 }
 
@@ -155,7 +147,6 @@ let dtfDateIst = null;
 let dtfDateUtc = null;
 let dtfDateTimeIst = null;
 let dtfKeyIst = null;
-let dtfTimeIst = null;
 let intlChecked = false;
 
 function initIntl() {
@@ -185,18 +176,11 @@ function initIntl() {
       day: '2-digit',
       timeZone: 'Asia/Kolkata',
     });
-    dtfTimeIst = new Intl.DateTimeFormat('en-IN', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-      timeZone: 'Asia/Kolkata',
-    });
   } catch {
     dtfDateIst = null;
     dtfDateUtc = null;
     dtfDateTimeIst = null;
     dtfKeyIst = null;
-    dtfTimeIst = null;
   }
 }
 
@@ -317,23 +301,6 @@ export function formatDateIfValid(value) {
   const parsed = parseDateValue(value);
   if (!parsed) return null;
   return formatDate(value);
-}
-
-/** Short time only (e.g. "10:00 pm"), used when a date and time are split. */
-export function formatTime(value) {
-  const parsed = parseDateValue(value);
-  if (!parsed || parsed.dateOnly) return '';
-  initIntl();
-  if (dtfTimeIst) {
-    try {
-      return dtfTimeIst.format(parsed.date);
-    } catch {
-      /* fall through */
-    }
-  }
-  const full = manualIstDateTime(parsed.date);
-  const idx = full.lastIndexOf(', ');
-  return idx >= 0 ? full.slice(idx + 2) : '';
 }
 
 /**
@@ -540,15 +507,6 @@ export function externalLink(url, className, text) {
   anchor.rel = 'noopener noreferrer';
   if (text !== undefined) anchor.textContent = String(text);
   return anchor;
-}
-
-/** Append a small muted note paragraph (`.meta`) into a container. */
-export function emptyNote(container, text) {
-  if (!container) return;
-  const p = document.createElement('p');
-  p.className = 'meta';
-  p.textContent = text;
-  container.appendChild(p);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -788,150 +746,4 @@ export function eventPosterSource(event) {
   const seed = (event && (event.slug || event.title)) || 'maths-club';
   const seriesName = (event && event.series_name) || 'Events';
   return posterDataUri(seed, { label: seriesName });
-}
-
-/** Build the `<article class="card card--link">` for an event. */
-export function buildEventCard(event) {
-  if (!event || typeof event !== 'object') return null;
-
-  const card = document.createElement('article');
-  card.className = 'card card--link';
-
-  // Media
-  const media = document.createElement('div');
-  media.className = 'card__media';
-  const img = document.createElement('img');
-  img.src = eventPosterSource(event);
-  img.alt = '';
-  img.loading = 'lazy';
-  img.width = 800;
-  img.height = 450;
-  media.appendChild(img);
-  card.appendChild(media);
-
-  const body = document.createElement('div');
-  body.className = 'card__body';
-
-  // Badges
-  const seriesName = typeof event.series_name === 'string' ? event.series_name.trim() : '';
-  const badgeRow = document.createElement('div');
-  badgeRow.className = 'badge-row';
-  if (seriesName) {
-    const seriesBadge = document.createElement('span');
-    seriesBadge.className = 'badge badge--cobalt';
-    seriesBadge.textContent = seriesName;
-    badgeRow.appendChild(seriesBadge);
-  }
-  const status = statusMeta(event.status);
-  const statusBadge = document.createElement('span');
-  statusBadge.className = `badge ${status.className}`;
-  const dot = document.createElement('span');
-  dot.className = 'badge__dot';
-  statusBadge.append(dot, document.createTextNode(status.label));
-  badgeRow.appendChild(statusBadge);
-  body.appendChild(badgeRow);
-
-  // Title
-  const title = document.createElement('h3');
-  title.className = 'card__title card__title--sm';
-  const slug = isSafeSlug(event.slug) ? event.slug : null;
-  if (slug) {
-    const link = document.createElement('a');
-    link.href = `/events/${slug}`;
-    link.textContent = String(event.title ?? '');
-    title.appendChild(link);
-  } else {
-    title.textContent = String(event.title ?? '');
-  }
-  body.appendChild(title);
-
-  // Meta: date range + venue
-  const meta = document.createElement('p');
-  meta.className = 'card__meta';
-  const dateSpan = document.createElement('span');
-  dateSpan.textContent = formatDateRange(event.starts_at, event.ends_at);
-  meta.appendChild(dateSpan);
-  const venue = typeof event.venue === 'string' ? event.venue.trim() : '';
-  if (venue) {
-    const venueSpan = document.createElement('span');
-    venueSpan.textContent = venue;
-    meta.appendChild(venueSpan);
-  }
-  body.appendChild(meta);
-
-  // Excerpt
-  const excerpt = plainExcerpt(event.summary_md, 140);
-  if (excerpt) {
-    const p = document.createElement('p');
-    p.className = 'card__text';
-    p.textContent = excerpt;
-    body.appendChild(p);
-  }
-
-  card.appendChild(body);
-  return card;
-}
-
-/** Build the `<article class="card card--link">` for a talk (no media). */
-export function buildTalkCard(talk, { excerptLimit = 150 } = {}) {
-  if (!talk || typeof talk !== 'object') return null;
-
-  const card = document.createElement('article');
-  card.className = 'card card--link';
-
-  const body = document.createElement('div');
-  body.className = 'card__body';
-
-  const seriesName = typeof talk.series_name === 'string' ? talk.series_name.trim() : '';
-  if (seriesName) {
-    const badgeRow = document.createElement('div');
-    badgeRow.className = 'badge-row';
-    const badge = document.createElement('span');
-    badge.className = 'badge';
-    badge.textContent = seriesName;
-    badgeRow.appendChild(badge);
-    body.appendChild(badgeRow);
-  }
-
-  const title = document.createElement('h3');
-  title.className = 'card__title card__title--sm';
-  const slug = isSafeSlug(talk.slug) ? talk.slug : null;
-  if (slug) {
-    const link = document.createElement('a');
-    link.href = `/talks/${slug}`;
-    link.textContent = String(talk.title ?? '');
-    title.appendChild(link);
-  } else {
-    title.textContent = String(talk.title ?? '');
-  }
-  body.appendChild(title);
-
-  const speaker = typeof talk.speaker_name === 'string' ? talk.speaker_name.trim() : '';
-  const dateText = talk.delivered_on ? formatDate(talk.delivered_on) : '';
-  if (speaker || dateText) {
-    const meta = document.createElement('p');
-    meta.className = 'card__meta';
-    if (speaker) {
-      const s = document.createElement('span');
-      s.textContent = speaker;
-      meta.appendChild(s);
-    }
-    if (dateText) {
-      const d = document.createElement('span');
-      d.textContent = dateText;
-      meta.appendChild(d);
-    }
-    body.appendChild(meta);
-  }
-
-  const excerpt = plainExcerpt(talk.abstract_md, excerptLimit);
-  if (excerpt) {
-    const p = document.createElement('p');
-    p.className = 'card__text';
-    p.textContent = excerpt;
-    body.appendChild(p);
-  }
-
-  card.appendChild(body);
-  return card;
 }

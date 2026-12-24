@@ -1,52 +1,23 @@
-/**
- * nav.js — Shared site shell (header, mobile slide-over drawer, footer).
+/* Maths Club IISER Pune — M3 app shell (shell header, drawer, Ctrl+K search, footer)
  *
- * Mount contract (zero duplicated header/footer markup in page HTML):
- *   - If the page contains `[data-site-header]`, that element is REPLACED
- *     in place by the whole header fragment: `<a class="skip-link">` followed
- *     by `<header class="site-header">`.
- *   - If the page contains `[data-site-footer]`, that element is REPLACED
- *     in place by `<footer class="site-footer">`.
- *   - If a mount is absent, the header fragment is inserted at the top of
- *     <body> and the footer at the end of <body>.
- *   - If a `.site-header` already exists (idempotent re-run or hand-written
- *     shell), it is kept and a missing `.skip-link` is inserted before it.
- *   - The drawer (`#site-drawer`) is appended to <body> once.
+ * Pages that use the M3 design system call:
+ *   initShell({ activePage, chapterLabel, scrollSpySections })
  *
- * Usage in any page:
- *   <script type="module" src="/js/nav.js"></script>
- * Auto-runs on import; `initNav()` is exported for idempotent manual use.
+ * The shell mounts into `#site-header` / `#site-footer`. Search is backed by
+ * the live `GET /api/search` endpoint; every result field is escaped before it
+ * is inserted as HTML (the snippet keeps only the FTS `<mark>` tags).
  *
- * Keyboard: Ctrl+K / Cmd+K dispatches `site:search` on `document` and
- * navigates to `/search/` (unless already there).
+ * Every page mounts the shell via `<div id="site-header">` / `<div id="site-footer">`.
  */
 
-const EMAIL = 'maths@sac.iiserpune.ac.in';
+import { escapeHtml } from './math.js';
+import { createMorphingText } from './morph.js';
+import { search as searchApi } from './api.js';
+import { safeInternalPath } from './pages/shared.js';
 
-// Placeholder social links (single source for drawer + footer).
-// TODO(Slice 5/6): drive from site_settings once admin settings land.
-const SOCIALS = [
-  {
-    id: 'instagram',
-    label: 'Instagram',
-    handle: '@mathclub.iiserpune',
-    href: 'https://www.instagram.com/mathclub.iiserpune/',
-  },
-  {
-    id: 'youtube',
-    label: 'YouTube',
-    handle: 'Maths Club IISER Pune',
-    href: 'https://www.youtube.com/channel/UCLw5n4g1J-SV6fQPmo2D0Yg',
-  },
-  {
-    id: 'discord',
-    label: 'Discord',
-    handle: 'Club server',
-    href: 'https://discord.gg/CXbvCFsJm7',
-  },
-];
+const THEME_KEY = 'maths-club-theme';
 
-const NAV_LINKS = [
+const LINKS = [
   { id: 'events', label: 'Events', href: '/events/' },
   { id: 'talks', label: 'Talks', href: '/talks/' },
   { id: 'axiomathica', label: 'Axiomathica', href: '/axiomathica/' },
@@ -54,500 +25,464 @@ const NAV_LINKS = [
   { id: 'about', label: 'About', href: '/about/' },
 ];
 
-const YEAR = new Date().getFullYear();
+const SEARCH_TYPES = [
+  { id: 'all', label: 'All', value: '' },
+  { id: 'event', label: 'Event', value: 'event' },
+  { id: 'talk', label: 'Talk', value: 'talk' },
+  { id: 'publication', label: 'Publication', value: 'publication' },
+  { id: 'team', label: 'Team', value: 'team' },
+  { id: 'page', label: 'Page', value: 'page' },
+];
 
-/* --------------------------------------------------------------------------
-   Small helpers
-   -------------------------------------------------------------------------- */
+const TYPE_LABELS = Object.freeze({
+  event: 'Event',
+  talk: 'Talk',
+  publication: 'Publication',
+  team: 'Team',
+  page: 'Page',
+});
 
-function esc(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+/** Safe label lookup for an untrusted entity_type value (no proto walk). */
+function typeLabel(entityType) {
+  const key = String(entityType ?? '');
+  if (Object.prototype.hasOwnProperty.call(TYPE_LABELS, key)) return TYPE_LABELS[key];
+  return key || 'Result';
 }
 
-/** Inline crest (mirrors /assets/logo.svg, decorative inside branded links). */
-const CREST_SVG = `
-<svg class="brand__crest" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
-  <circle cx="32" cy="32" r="28" stroke="#1D4E89" stroke-width="2.5"/>
-  <path d="M20 24.5h24" stroke="#0F1B2D" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M26.5 24.5c0 8.5-1.2 13.8-3.2 17.5" stroke="#0F1B2D" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M38 24.5v13.2c0 2.6 1.5 3.8 4.3 3.3" stroke="#0F1B2D" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="51.8" cy="12.2" r="3.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2"/>
-</svg>`.trim();
-
-const ICONS = {
-  search: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>`,
-  menu: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
-  close: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
-  instagram: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none"/></svg>`,
-  youtube: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.5 4.5 2.5L10 14.5z" fill="currentColor" stroke="none"/></svg>`,
-  discord: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6.5c2.6-1 5.4-1 8 0l2.6 1.8c1 2.8 1.4 5.6 1 8.4-1.3 1.4-2.9 2.2-4.6 2.6l-1-1.9"/><path d="M8 6.5 5.4 8.3c-1 2.8-1.4 5.6-1 8.4 1.3 1.4 2.9 2.2 4.6 2.6l1-1.9"/><path d="M9.2 12.4c1.8.9 3.8.9 5.6 0"/><circle cx="9.4" cy="13.4" r="0.6" fill="currentColor" stroke="none"/><circle cx="14.6" cy="13.4" r="0.6" fill="currentColor" stroke="none"/></svg>`,
-};
-
-function socialHref(item) {
-  // Static allowlisted https URLs only.
-  return /^https:\/\//.test(item.href) ? item.href : '#';
-}
-
-/* --------------------------------------------------------------------------
-   Static markup builders (all static strings; esc() for dynamic values)
-   -------------------------------------------------------------------------- */
-
-function headerMarkup() {
-  const desktopLinks = NAV_LINKS.map(
-    (link) =>
-      `<li><a class="site-nav__link" href="${esc(link.href)}" data-nav-id="${esc(link.id)}">${esc(link.label)}</a></li>`
-  ).join('');
-
+function mobiusSvg(className = 'club-logo__mark') {
   return `
-<a class="skip-link" href="#main-content">Skip to content</a>
-<header class="site-header">
-  <div class="container site-header__inner">
-    <a class="brand" href="/" aria-label="Maths Club, IISER Pune — home">
-      ${CREST_SVG}
-      <span class="brand__name">Maths Club</span>
-    </a>
-    <nav class="site-nav" aria-label="Primary">
-      <ul class="site-nav__list">${desktopLinks}</ul>
-    </nav>
-    <div class="site-header__actions">
-      <a class="search-trigger" href="/search/" data-search-trigger aria-label="Search the site (Ctrl+K)">
-        ${ICONS.search}
-        <span>Search</span>
-        <kbd class="search-trigger__kbd" aria-hidden="true">Ctrl&nbsp;K</kbd>
-      </a>
-      <div class="site-header__mobile-actions">
-        <a class="icon-btn" href="/search/" aria-label="Search">
-          ${ICONS.search}
-        </a>
-        <button type="button" class="icon-btn" data-drawer-toggle aria-label="Open menu" aria-expanded="false" aria-controls="site-drawer">
-          ${ICONS.menu}
-        </button>
-      </div>
-    </div>
-  </div>
-</header>`.trim();
+    <svg viewBox="0 0 44 44" fill="none" class="${className}" aria-hidden="true">
+      <path d="M8.5 16.5C11.2 9.2 19.6 6.2 26.8 9.4C24.2 10.6 16.2 13.6 10.2 20.8C8.3 19.6 7.8 18.2 8.5 16.5Z" fill="#0F6B9B" stroke="var(--m3-ink)" stroke-width="1.2" stroke-opacity="0.45" stroke-linejoin="round"/>
+      <path d="M26.8 9.4C33.4 12.6 36.2 20.6 34.4 27.6C32.4 35.1 24.4 39.2 16.8 36.6C9.1 34 4.8 25.4 7.6 17.8C8.1 16.4 9.1 15.2 10.2 14.3C8.5 19.2 10.6 26.2 17.5 30.2C23.1 33.4 29.8 31.4 33.2 26.5C30.4 30.2 24.8 30.4 20.8 27.6C24.5 21.8 28.4 14.6 26.8 9.4Z" fill="#22A7E0" stroke="var(--m3-ink)" stroke-width="1.2" stroke-opacity="0.45" stroke-linejoin="round"/>
+      <path d="M26.8 9.4C29.8 14.4 27.6 21.4 21.4 27.6C25 30.2 30.6 30.1 33.2 26.5C35.8 21.2 34.8 13.6 26.8 9.4Z" fill="#39B8EB" stroke="var(--m3-ink)" stroke-width="1.15" stroke-opacity="0.4" stroke-linejoin="round"/>
+    </svg>
+  `;
 }
 
-function drawerMarkup() {
-  const links = NAV_LINKS.map(
-    (link) =>
-      `<li><a class="drawer__link" href="${esc(link.href)}" data-nav-id="${esc(link.id)}">${esc(link.label)}</a></li>`
-  ).join('');
-
-  const socialLinks = SOCIALS.map(
-    (item) =>
-      `<li><a class="drawer__social-link" href="${esc(socialHref(item))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(item.label)}: ${esc(item.handle)}" title="${esc(item.label)} — ${esc(item.handle)}">${ICONS[item.id] || ''}</a></li>`
-  ).join('');
-
+function logoLockupHtml() {
+  const letters = 'MATHS CLUB'
+    .split('')
+    .map(
+      (ch, i) =>
+        `<span class="club-logo__char" style="--i:${i};${ch === ' ' ? 'min-width:0.32em' : ''}">${ch === ' ' ? '&nbsp;' : ch}</span>`
+    )
+    .join('');
   return `
-<div class="drawer" id="site-drawer" data-drawer hidden>
-  <div class="drawer__backdrop" data-drawer-close></div>
-  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Site navigation">
-    <div class="drawer__head">
-      <a class="brand" href="/" aria-label="Maths Club, IISER Pune — home">
-        ${CREST_SVG}
-        <span class="brand__name">Maths Club</span>
-      </a>
-      <button type="button" class="icon-btn" data-drawer-close aria-label="Close menu">
-        ${ICONS.close}
-      </button>
-    </div>
-    <nav aria-label="Mobile">
-      <ul class="drawer__nav">
-        ${links}
-        <li><a class="drawer__link drawer__link--utility" href="/search/" data-nav-id="search">Search</a></li>
-      </ul>
-    </nav>
-    <div class="drawer__foot">
-      <a class="drawer__email" href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>
-      <ul class="drawer__socials" aria-label="Social links">${socialLinks}</ul>
-    </div>
-  </aside>
-</div>`.trim();
+    <span class="club-logo">
+      ${mobiusSvg()}
+      <span class="club-logo__wordmark">
+        <span class="club-logo__title">${letters}</span>
+        <span class="club-logo__sub"><span class="club-logo__iiser">IISER</span><span class="club-logo__pune">PUNE</span></span>
+      </span>
+    </span>
+  `;
 }
 
-function footerMarkup() {
-  const exploreLinks = NAV_LINKS.map(
-    (link) => `<li><a href="${esc(link.href)}">${esc(link.label)}</a></li>`
-  ).join('');
-
-  const socialLinks = SOCIALS.map(
-    (item) =>
-      `<li><a href="${esc(socialHref(item))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(item.label)}: ${esc(item.handle)}">${esc(item.label)}</a></li>`
-  ).join('');
-
-  return `
-<footer class="site-footer" data-site-footer-root>
-  <div class="container">
-    <div class="site-footer__grid">
-      <div class="site-footer__brand">
-        <a class="brand" href="/" aria-label="Maths Club, IISER Pune — home">
-          ${CREST_SVG}
-          <span class="brand__name">Maths Club</span>
-        </a>
-        <p class="site-footer__blurb">
-          The student mathematics club of IISER Pune. We run problem-solving contests,
-          student and invited talks, the Axiomathica olympiad, and publish Mathzine.
-        </p>
-      </div>
-      <div>
-        <h2 class="site-footer__heading">Explore</h2>
-        <ul class="site-footer__list">
-          ${exploreLinks}
-          <li><a href="/search/">Search the archive</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="site-footer__heading">Contact</h2>
-        <ul class="site-footer__list">
-          <li><a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a></li>
-        </ul>
-        <address class="site-footer__address">
-          Maths Club, Students' Activity Centre<br>
-          IISER Pune, Dr. Homi Bhabha Road<br>
-          Pashan, Pune 411008, Maharashtra
-        </address>
-      </div>
-      <div>
-        <h2 class="site-footer__heading">Follow</h2>
-        <ul class="site-footer__list">${socialLinks}</ul>
-      </div>
-    </div>
-    <div class="site-footer__bottom">
-      <p>&copy; ${esc(YEAR)} Maths Club, IISER Pune</p>
-      <p>Activities archive &middot; ${esc(EMAIL)}</p>
-    </div>
-  </div>
-</footer>`.trim();
+/** Escape text, then restore ONLY the FTS `<mark>`/`</mark>` highlight tags. */
+function snippetHtml(snippet) {
+  return escapeHtml(String(snippet ?? ''))
+    .replace(/&lt;mark&gt;/g, '<mark>')
+    .replace(/&lt;\/mark&gt;/g, '</mark>');
 }
 
-/* --------------------------------------------------------------------------
-   Mounting
-   -------------------------------------------------------------------------- */
-
-function htmlToElement(markup) {
-  const template = document.createElement('template');
-  template.innerHTML = String(markup).trim();
-  return template.content.firstElementChild;
-}
-
-/** Parse trusted static markup into a live DocumentFragment (ALL sibling roots). */
-function htmlToFragment(markup) {
-  const template = document.createElement('template');
-  template.innerHTML = String(markup).trim();
-  return template.content;
-}
-
-const SKIP_LINK_MARKUP = '<a class="skip-link" href="#main-content">Skip to content</a>';
-
-/** Ensure a `.skip-link` precedes an already-present header (idempotent). */
-function ensureSkipLink(header) {
-  const existingSkip = document.querySelector('.skip-link');
-  const headerParent = header && header.parentNode;
-  if (existingSkip) {
-    // Keep a single skip-link, but make sure it sits before the header.
-    if (
-      existingSkip.parentNode === headerParent &&
-      header &&
-      existingSkip.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_PRECEDING
-    ) {
-      headerParent.insertBefore(existingSkip, header);
-    }
-    return;
-  }
-  const skip = htmlToElement(SKIP_LINK_MARKUP);
-  if (!skip) return;
-  if (headerParent) headerParent.insertBefore(skip, header);
-  else document.body.insertBefore(skip, document.body.firstChild);
-}
-
-function mountHeader() {
-  const existing = document.querySelector('.site-header');
-  if (existing) {
-    ensureSkipLink(existing);
-    return existing;
-  }
-
-  // headerMarkup() has TWO sibling roots (.skip-link + header); mount the
-  // whole fragment so the header is not dropped.
-  const fragment = htmlToFragment(headerMarkup());
-  const header = fragment.querySelector('.site-header');
-  if (header && document.querySelector('.skip-link')) {
-    // Avoid duplicate skip-links when the page already provides one.
-    const dup = fragment.querySelector('.skip-link');
-    if (dup) dup.remove();
-  }
-  const mount = document.querySelector('[data-site-header]');
-  if (mount) {
-    mount.replaceWith(fragment);
-  } else {
-    document.body.insertBefore(fragment, document.body.firstChild);
-  }
-  // The element reference stays live after the fragment is inserted.
-  return header || document.querySelector('.site-header');
-}
-
-function mountFooter() {
-  const existing = document.querySelector('.site-footer');
-  if (existing) return existing;
-
-  const footer = htmlToElement(footerMarkup());
-  if (!footer) return null;
-  const mount = document.querySelector('[data-site-footer]');
-  if (mount) {
-    mount.replaceWith(footer);
-  } else {
-    document.body.appendChild(footer);
-  }
-  return footer;
-}
-
-function mountDrawer() {
-  const existing = document.getElementById('site-drawer');
-  if (existing) return existing;
-  const drawer = htmlToElement(drawerMarkup());
-  if (!drawer) return null;
-  document.body.appendChild(drawer);
-  return drawer;
-}
-
-/* --------------------------------------------------------------------------
-   Active link marking
-   -------------------------------------------------------------------------- */
-
-function normalizePath(pathname) {
-  let p = String(pathname || '/');
-  if (p.length > 1) p = p.replace(/\/+$/, '');
-  return p;
-}
-
-function isActive(href, pathname) {
-  const target = normalizePath(href);
-  const current = normalizePath(pathname);
-  if (target === '/') return current === '/';
-  return current === target || current.startsWith(`${target}/`);
-}
-
-function markActiveLinks() {
-  const path = normalizePath(window.location.pathname);
-  document.querySelectorAll('[data-nav-id]').forEach((link) => {
-    const id = link.getAttribute('data-nav-id');
-    const entry = NAV_LINKS.find((item) => item.id === id);
-    const active = entry ? isActive(entry.href, path) : id === 'search' && isActive('/search/', path);
-    link.classList.toggle('is-active', active);
-    if (active) {
-      link.setAttribute('aria-current', 'page');
-    } else {
-      link.removeAttribute('aria-current');
-    }
-  });
-}
-
-/* --------------------------------------------------------------------------
-   Drawer controller (focus move + trap, ESC, backdrop, scroll lock)
-   -------------------------------------------------------------------------- */
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-function setupDrawer(drawer) {
-  const toggle = document.querySelector('[data-drawer-toggle]');
-  const panel = drawer.querySelector('.drawer__panel');
-  if (!toggle || !panel) return;
-
-  const reduceMotion =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const closeDelay = reduceMotion ? 0 : 260;
-
-  let isOpen = false;
-  let closeTimer = null;
-  let lastFocus = null;
-
-  const focusables = () =>
-    Array.from(panel.querySelectorAll(FOCUSABLE)).filter(
-      (el) => el.offsetParent !== null || el === document.activeElement
-    );
-
-  function onKeydown(event) {
-    if (!isOpen) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeDrawer();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-
-    const items = focusables();
-    if (items.length === 0) {
-      event.preventDefault();
-      return;
-    }
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-
-    if (event.shiftKey) {
-      if (active === first || !panel.contains(active)) {
-        event.preventDefault();
-        last.focus();
-      }
-    } else if (active === last || !panel.contains(active)) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
-  function closeDrawer({ restoreFocus = true } = {}) {
-    if (!isOpen) return;
-    isOpen = false;
-    drawer.classList.remove('is-open');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Open menu');
-    document.body.classList.remove('drawer-open');
-    document.removeEventListener('keydown', onKeydown, true);
-
-    if (closeTimer) clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => {
-      if (!isOpen) drawer.hidden = true;
-    }, closeDelay);
-
-    if (restoreFocus && lastFocus && typeof lastFocus.focus === 'function') {
-      lastFocus.focus();
-    }
-  }
-
-  function openDrawer() {
-    if (isOpen) return;
-    if (closeTimer) {
-      clearTimeout(closeTimer);
-      closeTimer = null;
-    }
-    lastFocus = document.activeElement;
-    isOpen = true;
-    drawer.hidden = false;
-    // Next frame so the transition runs from the initial state.
-    requestAnimationFrame(() => {
-      drawer.classList.add('is-open');
-    });
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-label', 'Close menu');
-    document.body.classList.add('drawer-open');
-    document.addEventListener('keydown', onKeydown, true);
-
-    const closeBtn = panel.querySelector('[data-drawer-close]');
-    const target = closeBtn || panel.querySelector(FOCUSABLE);
-    if (target) target.focus();
-  }
-
-  toggle.addEventListener('click', () => {
-    if (isOpen) closeDrawer();
-    else openDrawer();
-  });
-
-  drawer.addEventListener('click', (event) => {
-    const closer = event.target.closest('[data-drawer-close]');
-    if (closer) {
-      event.preventDefault();
-      closeDrawer();
-      return;
-    }
-    // Tapping a link inside the drawer closes it (navigation handles the rest).
-    const link = event.target.closest('a[href]');
-    if (link) closeDrawer({ restoreFocus: false });
-  });
-
-  // Close automatically if viewport grows past the desktop breakpoint.
-  if (typeof window.matchMedia === 'function') {
-    const mq = window.matchMedia('(min-width: 760px)');
-    const onChange = (event) => {
-      if (event.matches) closeDrawer({ restoreFocus: false });
-    };
-    if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
-    else if (typeof mq.addListener === 'function') mq.addListener(onChange);
-  }
-
-  drawer.__closeDrawer = closeDrawer;
-}
-
-/* --------------------------------------------------------------------------
-   Search keyboard shortcut: Ctrl+K / Cmd+K → /search/
-   -------------------------------------------------------------------------- */
-
-function setupSearchShortcut() {
-  if (document.documentElement.dataset.searchShortcutBound === 'true') return;
-  document.documentElement.dataset.searchShortcutBound = 'true';
-
-  document.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented) return;
-    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-    if (event.key.toLowerCase() !== 'k') return;
-
-    event.preventDefault();
-    document.dispatchEvent(new CustomEvent('site:search', { bubbles: true }));
-
-    const isSearchPage = /^\/search(\/|$)/.test(normalizePath(window.location.pathname));
-    // Always route to /search/. When already there, the page's own listener
-    // (bound to `site:search`) may focus its input without reloading.
-    if (!isSearchPage) {
-      window.location.assign('/search/');
-    }
-  });
-}
-
-/* --------------------------------------------------------------------------
-   Public init
-   -------------------------------------------------------------------------- */
-
-let initialized = false;
-
-/**
- * Inject (or refresh) the shared header, drawer, and footer.
- * Idempotent: safe to call after DOMContentLoaded or on import.
- */
-export function initNav() {
-  if (typeof document === 'undefined' || !document.body) return;
-
-  const header = mountHeader();
-  const footer = mountFooter();
-  const drawer = mountDrawer();
-
-  if (!document.querySelector('.site-header')) {
-    console.warn('[nav] site header failed to mount; check [data-site-header] markup.');
-  }
-
-  // Guard event wiring so re-calls don't duplicate listeners.
-  if (!initialized) {
-    initialized = true;
-    if (drawer) setupDrawer(drawer);
-    setupSearchShortcut();
-  }
-
-  markActiveLinks();
-
-  // Let pages run layout-dependent work once the shell is in place.
-  document.dispatchEvent(
-    new CustomEvent('site:nav-ready', {
-      bubbles: true,
-      detail: { header, footer, drawer },
-    })
-  );
-}
-
-function autoRun() {
+export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySections = null } = {}) {
   if (typeof document === 'undefined') return;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initNav, { once: true });
-  } else {
-    initNav();
+
+  // Apply saved theme immediately.
+  try {
+    if (localStorage.getItem(THEME_KEY) === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch {
+    /* storage may be unavailable (private mode / sandbox) */
   }
+
+  // Inject hidden SVG filter for the liquid morphing chapter title.
+  if (!document.getElementById('navbar-liquid-morph')) {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `
+      <svg width="0" height="0" style="position:fixed;opacity:0;pointer-events:none" aria-hidden="true">
+        <defs>
+          <filter id="navbar-liquid-morph" x="-20%" y="-40%" width="140%" height="180%">
+            <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/>
+          </filter>
+        </defs>
+      </svg>
+    `
+    );
+  }
+
+  const headerMount = document.getElementById('site-header');
+  if (headerMount) {
+    headerMount.innerHTML = `
+      <header class="site-header">
+        <div class="container site-header__inner">
+          <div class="site-header__brand">
+            <a href="/" aria-label="Maths Club IISER Pune — Home">${logoLockupHtml()}</a>
+            <span id="header-chapter" class="header-chapter ${chapterLabel ? '' : 'header-chapter--hidden'}">
+              <span class="header-chapter__sep" aria-hidden="true"></span>
+              <span id="morph-chapter" class="morph-text"></span>
+            </span>
+          </div>
+
+          <nav class="site-nav" aria-label="Primary navigation">
+            ${LINKS.map(
+              (l) =>
+                `<a class="site-nav__link" data-nav-id="${l.id}" href="${l.href}" ${
+                  activePage === l.id ? 'aria-current="page"' : ''
+                }>${l.label}</a>`
+            ).join('')}
+          </nav>
+
+          <div class="site-header__actions">
+            <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">
+              <span id="theme-icon" aria-hidden="true">☾</span>
+            </button>
+
+            <button type="button" id="open-search-desktop" class="ihb ihb--tonal ihb--sm desktop-only" aria-label="Open search">
+              <span class="ihb__resting">
+                <span class="ihb__dot" aria-hidden="true"></span>
+                <span class="ihb__resting-label">Search</span>
+              </span>
+              <span class="ihb__hover" aria-hidden="true">Search →</span>
+            </button>
+
+            <button type="button" id="open-search-mobile" class="icon-btn mobile-only" aria-label="Search">⌕</button>
+            <button type="button" id="open-drawer" class="icon-btn mobile-only" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
+          </div>
+        </div>
+
+        <svg class="header-fillet header-fillet--left" viewBox="0 0 44 44" aria-hidden="true">
+          <path d="M 0 0 H 44 A 44 44 0 0 0 0 44 Z"/>
+        </svg>
+        <svg class="header-fillet header-fillet--right" viewBox="0 0 44 44" aria-hidden="true">
+          <path d="M 44 0 H 0 A 44 44 0 0 1 44 44 Z"/>
+        </svg>
+      </header>
+
+      <div id="mobile-drawer" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div class="drawer-panel">
+          <div>
+            <div class="container" style="height:var(--header-height);display:flex;align-items:center;justify-content:space-between">
+              <a href="/" aria-label="Maths Club IISER Pune — Home">${logoLockupHtml()}</a>
+              <button type="button" id="close-drawer" class="icon-btn" aria-label="Close menu">✕</button>
+            </div>
+            <nav style="padding:8px 16px;display:flex;flex-direction:column;gap:4px" aria-label="Mobile navigation">
+              ${LINKS.map(
+                (l) =>
+                  `<a href="${l.href}" style="min-height:48px;padding:0 16px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;font-weight:500;${
+                    activePage === l.id ? 'background:var(--m3-primary-container);color:var(--m3-on-primary-container)' : ''
+                  }"><span>${l.label}</span><span aria-hidden="true">↗</span></a>`
+              ).join('')}
+              <a href="/search/" style="min-height:48px;padding:0 16px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;font-weight:500"><span>Search the archive</span><span aria-hidden="true">↗</span></a>
+            </nav>
+          </div>
+          <div style="padding:24px;background:var(--m3-surface-low)">
+            <p style="font-size:12.5px;color:var(--m3-ink-subtle);margin-bottom:10px">Student Activities Council · IISER Pune</p>
+            <a href="mailto:maths@sac.iiserpune.ac.in" style="display:flex;align-items:center;min-height:44px;color:var(--m3-primary);font-weight:500;font-size:14px">maths@sac.iiserpune.ac.in</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="search-modal" class="overlay-backdrop overlay-backdrop--center hidden" role="dialog" aria-modal="true" aria-label="Global search">
+        <div class="search-panel">
+          <div class="search-bar">
+            <span style="color:var(--m3-primary)" aria-hidden="true">⌕</span>
+            <label class="sr-only" for="search-input">Search the archive</label>
+            <input id="search-input" type="search" autocomplete="off" placeholder="Search talks, events, Axiomathica, or Mathzine..." />
+            <button type="button" id="close-search" class="icon-btn" aria-label="Close search">✕</button>
+          </div>
+          <div id="search-filters" class="filter-row" style="padding:12px 24px"></div>
+          <div id="search-results" class="search-results" aria-live="polite"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Footer.
+  const footerMount = document.getElementById('site-footer');
+  if (footerMount) {
+    footerMount.innerHTML = `
+      <footer class="container site-footer">
+        <div class="footer-grid">
+          <div>
+            <a href="/" aria-label="Maths Club IISER Pune — Home">${logoLockupHtml()}</a>
+            <p style="margin-top:16px;font-size:14.5px;line-height:1.68;color:var(--m3-ink-muted);max-width:42ch">
+              A welcoming student-run community under the Student Activities Council at IISER Pune.
+            </p>
+            <div style="margin-top:14px;font-size:13.5px;color:var(--m3-ink-subtle);display:flex;flex-direction:column;gap:4px">
+              <a href="mailto:maths@sac.iiserpune.ac.in">maths@sac.iiserpune.ac.in</a>
+              <a href="mailto:maths.coordinator@sac.iiserpune.ac.in">maths.coordinator@sac.iiserpune.ac.in</a>
+            </div>
+          </div>
+          <div>
+            <h2 style="font-size:13px;font-weight:600;margin-bottom:14px">Explore</h2>
+            <ul style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--m3-ink-muted)">
+              ${LINKS.map((l) => `<li><a href="${l.href}">${l.label}</a></li>`).join('')}
+              <li><a href="/search/">Search the archive</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 style="font-size:13px;font-weight:600;margin-bottom:14px">Connect</h2>
+            <ul style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--m3-ink-muted)">
+              <li><a href="https://www.instagram.com/mathclub.iiserpune/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+              <li><a href="https://www.youtube.com/channel/UCLw5n4g1J-SV6fQPmo2D0Yg" target="_blank" rel="noopener noreferrer">YouTube Channel</a></li>
+              <li style="color:var(--m3-ink-subtle)">Dr. Homi Bhabha Road, Pune</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© ${new Date().getFullYear()} Maths Club, IISER Pune</p>
+          <p class="font-mono-tabular">IISER Pune · Student Activities Council</p>
+        </div>
+      </footer>
+    `;
+  }
+
+  // Theme toggle.
+  const syncThemeIcon = () => {
+    const icon = document.getElementById('theme-icon');
+    if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? '☀' : '☾';
+  };
+  syncThemeIcon();
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const nextDark = !document.documentElement.classList.contains('dark');
+    document.documentElement.classList.toggle('dark', nextDark);
+    try {
+      localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light');
+    } catch {
+      /* ignore */
+    }
+    syncThemeIcon();
+  });
+
+  // Morphing chapter title.
+  const chapterWrap = document.getElementById('header-chapter');
+  const setMorph = createMorphingText(document.getElementById('morph-chapter'), chapterLabel);
+
+  if (scrollSpySections && scrollSpySections.length) {
+    let activeId = null;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      let next = null;
+      for (const sec of scrollSpySections) {
+        const node = document.getElementById(sec.id);
+        if (node && node.getBoundingClientRect().top <= 148) next = sec;
+      }
+      if ((next?.id ?? null) !== activeId) {
+        activeId = next?.id ?? null;
+        if (chapterWrap) chapterWrap.classList.toggle('header-chapter--hidden', !next);
+        setMorph(next?.label ?? '');
+        document.querySelectorAll('.site-nav__link').forEach((a) => {
+          a.setAttribute('data-active', a.getAttribute('data-nav-id') === activeId ? 'true' : 'false');
+        });
+      }
+    };
+    measure();
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!raf) raf = requestAnimationFrame(measure);
+      },
+      { passive: true }
+    );
+  }
+
+  // Mobile drawer.
+  const drawer = document.getElementById('mobile-drawer');
+  const drawerToggle = document.getElementById('open-drawer');
+  const setDrawer = (open) => {
+    if (!drawer) return;
+    drawer.classList.toggle('hidden', !open);
+    if (drawerToggle) {
+      drawerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      drawerToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    document.body.classList.toggle('drawer-open', open);
+    if (open) {
+      const focusable = drawer.querySelector('a[href], button');
+      if (focusable) focusable.focus();
+    }
+  };
+  drawerToggle?.addEventListener('click', () => setDrawer(!drawer?.classList.contains('hidden')));
+  document.getElementById('close-drawer')?.addEventListener('click', () => setDrawer(false));
+  drawer?.addEventListener('click', (e) => {
+    if (e.target === drawer) setDrawer(false);
+    else if (e.target.closest('a[href]')) setDrawer(false);
+  });
+
+  // Global search modal (live /api/search).
+  const modal = document.getElementById('search-modal');
+  const input = document.getElementById('search-input');
+  const resultsEl = document.getElementById('search-results');
+  const filtersEl = document.getElementById('search-filters');
+
+  let activeType = 'all';
+  let searchSeq = 0;
+  let debounceTimer = null;
+  let controller = null;
+
+  const setResultsMessage = (text) => {
+    if (!resultsEl) return;
+    resultsEl.replaceChildren();
+    const p = document.createElement('p');
+    p.style.cssText = 'padding:36px 20px;text-align:center;color:var(--m3-ink-subtle)';
+    p.textContent = text;
+    resultsEl.appendChild(p);
+  };
+
+  const resultRow = (item) => {
+    const url = safeInternalPath(item.url);
+    const row = document.createElement('div');
+    row.className = 'search-result';
+
+    if (!url) {
+      const body = document.createElement('div');
+      body.style.cssText = 'min-width:0;flex:1';
+      body.innerHTML = `
+        <div class="meta-line" style="margin-bottom:2px">
+          <span style="color:var(--m3-primary);font-weight:600">${escapeHtml(typeLabel(item.entity_type))}</span>
+          ${item.subtitle ? `<span>·</span><span>${escapeHtml(item.subtitle)}</span>` : ''}
+        </div>
+        <p style="font-weight:600;font-size:16px">${escapeHtml(item.title)}</p>
+        <p style="font-size:13.5px;color:var(--m3-ink-muted);margin-top:2px">${snippetHtml(item.snippet)}</p>
+      `;
+      row.appendChild(body);
+      return row;
+    }
+
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.style.cssText = 'min-width:0;flex:1';
+    anchor.innerHTML = `
+      <div class="meta-line" style="margin-bottom:2px">
+        <span style="color:var(--m3-primary);font-weight:600">${escapeHtml(typeLabel(item.entity_type))}</span>
+        ${item.subtitle ? `<span>·</span><span>${escapeHtml(item.subtitle)}</span>` : ''}
+      </div>
+      <p style="font-weight:600;font-size:16px">${escapeHtml(item.title)}</p>
+      <p style="font-size:13.5px;color:var(--m3-ink-muted);margin-top:2px">${snippetHtml(item.snippet)}</p>
+    `;
+    anchor.addEventListener('click', () => closeSearch());
+    row.appendChild(anchor);
+    return row;
+  };
+
+  const renderResults = (items, q) => {
+    if (!resultsEl) return;
+    resultsEl.replaceChildren();
+
+    if (items.length === 0) {
+      setResultsMessage(q ? 'No matching records found.' : 'Type to search talks, events, publications and pages.');
+      return;
+    }
+
+    for (const item of items) resultsEl.appendChild(resultRow(item));
+
+    // Link through to the full search page with the same query.
+    const all = document.createElement('a');
+    all.href = `/search/?${new URLSearchParams({ q }).toString()}`;
+    all.textContent = `See all results for “${q}” →`;
+    all.style.cssText =
+      'display:block;padding:14px 16px;color:var(--m3-primary);font-weight:600;font-size:14px;border-top:1px solid var(--m3-divider);margin-top:6px';
+    resultsEl.appendChild(all);
+  };
+
+  const runSearch = async () => {
+    const q = (input?.value || '').trim().slice(0, 120);
+    const seq = ++searchSeq;
+
+    if (controller) {
+      try {
+        controller.abort();
+      } catch {
+        /* ignore */
+      }
+    }
+    controller = typeof AbortController === 'function' ? new AbortController() : null;
+
+    if (!q) {
+      setResultsMessage('Type to search talks, events, publications and pages.');
+      return;
+    }
+
+    setResultsMessage('Searching…');
+
+    const typeEntry = SEARCH_TYPES.find((t) => t.id === activeType);
+    const params = { q };
+    if (typeEntry && typeEntry.value) params.type = typeEntry.value;
+
+    try {
+      const data = await searchApi(params, controller ? { signal: controller.signal } : undefined);
+      if (seq !== searchSeq) return;
+      const items = data && Array.isArray(data.items) ? data.items.filter((it) => it && typeof it === 'object') : [];
+      renderResults(items, q);
+    } catch (error) {
+      if (seq !== searchSeq) return;
+      if (error && error.name === 'AbortError') return;
+      setResultsMessage('Search is unavailable right now. Please try again in a moment.');
+    }
+  };
+
+  if (filtersEl) {
+    for (const t of SEARCH_TYPES) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'filter-pill';
+      b.setAttribute('data-active', t.id === activeType ? 'true' : 'false');
+      b.innerHTML = `<span>${escapeHtml(t.label)}</span>`;
+      b.addEventListener('click', () => {
+        activeType = t.id;
+        filtersEl.querySelectorAll('button').forEach((btn) =>
+          btn.setAttribute('data-active', btn === b ? 'true' : 'false')
+        );
+        if (debounceTimer) clearTimeout(debounceTimer);
+        runSearch();
+      });
+      filtersEl.appendChild(b);
+    }
+  }
+
+  input?.addEventListener('input', () => {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      debounceTimer = null;
+      runSearch();
+    }, 220);
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const q = (input.value || '').trim();
+      if (q) {
+        window.location.assign(`/search/?${new URLSearchParams({ q }).toString()}`);
+      }
+    }
+  });
+
+  const openSearch = () => {
+    modal?.classList.remove('hidden');
+    setResultsMessage('Type to search talks, events, publications and pages.');
+    setTimeout(() => input?.focus(), 40);
+  };
+  const closeSearch = () => modal?.classList.add('hidden');
+
+  document.getElementById('open-search-desktop')?.addEventListener('click', openSearch);
+  document.getElementById('open-search-mobile')?.addEventListener('click', openSearch);
+  document.getElementById('close-search')?.addEventListener('click', closeSearch);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeSearch();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal?.classList.contains('hidden')) openSearch();
+      else closeSearch();
+    } else if (e.key === 'Escape') {
+      closeSearch();
+      if (drawer && !drawer.classList.contains('hidden')) setDrawer(false);
+    }
+  });
 }
-
-autoRun();
-
-export { NAV_LINKS, SOCIALS, EMAIL };

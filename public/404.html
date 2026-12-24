@@ -1,73 +1,103 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page not found — Maths Club IISER Pune</title>
-  <meta name="description" content="The page you were looking for could not be found. Browse events, talks, Axiomathica, Mathzine or search the Maths Club IISER Pune archive.">
-  <meta name="robots" content="noindex">
-  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <script type="module" src="/js/nav.js"></script>
-</head>
-<body>
-  <div data-site-header></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found · Maths Club IISER Pune</title>
+    <meta name="description" content="The page you were looking for could not be found. Browse events, talks, Axiomathica, Mathzine or search the Maths Club IISER Pune archive." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/m3/tokens.css" />
+    <link rel="stylesheet" href="/css/m3/base.css" />
+    <link rel="stylesheet" href="/css/m3/components.css" />
+    <link rel="stylesheet" href="/css/m3/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="site-header"></div>
 
-  <main id="main-content" class="site-main">
-    <section class="page-header">
-      <div class="container container--narrow">
-        <p class="meta">Error 404</p>
-        <h1 class="page-header__title">We couldn&rsquo;t find that page</h1>
-        <p class="page-header__lead">
-          The link may be outdated, or the page may have moved while we migrate the
-          club archive. Try one of the routes below, or search the site.
-        </p>
-      </div>
-    </section>
-
-    <section class="section section--tight">
-      <div class="container container--narrow">
-        <div class="cluster cluster--spaced">
-          <a class="btn btn--primary" href="/">Back to home</a>
-          <a class="btn btn--secondary" href="/events/">Browse events</a>
-          <a class="btn btn--secondary" href="/talks/">Browse talks</a>
-          <a class="btn btn--ghost" href="/search/">Search the site</a>
+    <main class="main-shell" id="main-content">
+      <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
+        <div class="stack-sheet__inner container" style="padding-block:56px 64px">
+          <p class="font-mono-tabular" style="font-size:12.5px;color:var(--m3-ink-subtle);margin-bottom:10px">Error 404</p>
+          <h1 class="page-title">We couldn&rsquo;t find that page</h1>
+          <p class="section-sub">
+            The link may be outdated, or the page may have moved while we migrate the
+            club archive. Try one of the routes below, or search the site.
+          </p>
+          <div class="ihb-row" style="margin-top:24px">
+            <a class="ihb ihb--primary" href="/">
+              <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Back to home</span></span>
+              <span class="ihb__hover" aria-hidden="true">Back to home →</span>
+            </a>
+            <a class="ihb ihb--tonal" href="/events/">
+              <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Browse events</span></span>
+              <span class="ihb__hover" aria-hidden="true">Browse events →</span>
+            </a>
+            <a class="ihb ihb--tonal" href="/talks/">
+              <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Browse talks</span></span>
+              <span class="ihb__hover" aria-hidden="true">Browse talks →</span>
+            </a>
+            <a class="ihb ihb--tonal" href="/search/">
+              <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Search the site</span></span>
+              <span class="ihb__hover" aria-hidden="true">Search the site →</span>
+            </a>
+          </div>
         </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
 
-        <div class="grid grid--2">
-          <article class="card card--padded">
-            <h2 class="card__title card__title--sm">Events &amp; talks</h2>
-            <p class="card__text card__text--full">
-              Pi-Week, the May 12 Initiative, Integration Bee, Sudoku contests, and
-              recorded talks from student and invited speakers.
-            </p>
-            <div class="card__actions">
-              <a class="link-arrow" href="/events/">Events</a>
-              <a class="link-arrow" href="/talks/">Talks</a>
-            </div>
-          </article>
+      <section class="stack-sheet stack-sheet--overlap" style="z-index:20;background:var(--sheet-events)">
+        <div class="stack-sheet__inner container section-pad">
+          <div class="two-col-grid">
+            <article class="tonal-card" style="padding:28px">
+              <h2 class="detail-heading">Events &amp; talks</h2>
+              <p class="section-sub" style="margin-bottom:16px">
+                Pi-Week, the May 12 Initiative, Integration Bee, Sudoku contests, and
+                recorded talks from student and invited speakers.
+              </p>
+              <div class="ihb-row">
+                <a class="ihb ihb--tonal ihb--sm" href="/events/">
+                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Events</span></span>
+                  <span class="ihb__hover" aria-hidden="true">Events →</span>
+                </a>
+                <a class="ihb ihb--tonal ihb--sm" href="/talks/">
+                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Talks</span></span>
+                  <span class="ihb__hover" aria-hidden="true">Talks →</span>
+                </a>
+              </div>
+            </article>
 
-          <article class="card card--padded">
-            <h2 class="card__title card__title--sm">Contests &amp; magazine</h2>
-            <p class="card__text card__text--full">
-              Axiomathica contest papers and solutions, plus every issue of the club&rsquo;s
-              annual Mathzine newsletter.
-            </p>
-            <div class="card__actions">
-              <a class="link-arrow" href="/axiomathica/">Axiomathica</a>
-              <a class="link-arrow" href="/mathzine/">Mathzine</a>
-            </div>
-          </article>
+            <article class="tonal-card" style="padding:28px">
+              <h2 class="detail-heading">Contests &amp; magazine</h2>
+              <p class="section-sub" style="margin-bottom:16px">
+                Axiomathica contest papers and solutions, plus every issue of the club&rsquo;s
+                annual Mathzine newsletter.
+              </p>
+              <div class="ihb-row">
+                <a class="ihb ihb--tonal ihb--sm" href="/axiomathica/">
+                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Axiomathica</span></span>
+                  <span class="ihb__hover" aria-hidden="true">Axiomathica →</span>
+                </a>
+                <a class="ihb ihb--tonal ihb--sm" href="/mathzine/">
+                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Mathzine</span></span>
+                  <span class="ihb__hover" aria-hidden="true">Mathzine →</span>
+                </a>
+              </div>
+            </article>
+          </div>
         </div>
-      </div>
-    </section>
-  </main>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
 
-  <div data-site-footer></div>
-</body>
+      <div class="stack-sheet stack-sheet--overlap" style="z-index:30;background:var(--sheet-footer)">
+        <div id="site-footer" class="stack-sheet__inner"></div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/not-found.js"></script>
+  </body>
 </html>

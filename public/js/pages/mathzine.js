@@ -1,130 +1,80 @@
 /**
- * mathzine.js — Mathzine page (/mathzine/).
+ * mathzine.js — Ported /mathzine/ page (M3 design).
  *
- * Loads GET /api/publications?collection=mathzine and renders each issue as a
- * file row with a direct PDF link (validated http(s) only). All text fields
- * are untrusted and inserted via `textContent`.
+ * Loads GET /api/publications?collection=mathzine and renders each issue as
+ * a tonal card with a direct PDF link (validated http(s) only). All issue
+ * text is untrusted and escaped before markup insertion.
  */
 
 import { getPublications } from '../api.js';
-import { clear, externalLink, isHttpUrl, setHidden } from './shared.js';
+import { initShell } from '../nav.js';
+import { initStackSheets } from '../stack.js';
+import { clear, esc, note, pdfLinkElement, sortPublications } from './ui.js';
 
-function yearNumber(year) {
-  const n = Number(year);
-  return Number.isFinite(n) ? n : -Infinity;
-}
+const COVER_GRADIENTS = [
+  'linear-gradient(150deg, #1F5E57 0%, #2C7A70 100%)',
+  'linear-gradient(150deg, #143D37 0%, #1F5E57 100%)',
+  'linear-gradient(150deg, #2C6E63 0%, #6EA89E 100%)',
+  'linear-gradient(150deg, #174944 0%, #3B857A 100%)',
+];
 
-function sortIssues(items) {
-  return items.slice().sort((a, b) => {
-    const byYear = yearNumber(b.year) - yearNumber(a.year);
-    if (byYear !== 0) return byYear;
-    const aOrder = Number(a.sort_order) || 0;
-    const bOrder = Number(b.sort_order) || 0;
-    if (aOrder !== bOrder) return aOrder - bOrder;
-    return (Number(a.id) || 0) - (Number(b.id) || 0);
-  });
-}
-
-function extLabel(url) {
-  try {
-    const host = new URL(url).hostname.toLowerCase();
-    if (host === 'drive.google.com' || host === 'docs.google.com') return 'PDF';
-  } catch {
-    /* fall through */
-  }
-  return 'Link';
-}
-
-function buildIssueRow(item) {
-  const li = document.createElement('li');
-  li.className = 'file-row';
-
-  const main = document.createElement('div');
-  main.className = 'file-row__main';
-
-  const title = document.createElement('span');
-  title.className = 'file-row__title';
-  title.textContent = typeof item.title === 'string' ? item.title : '';
-  main.appendChild(title);
-
-  const meta = document.createElement('span');
-  meta.className = 'file-row__meta';
+function issueCard(item, index) {
   const yearText = item.year !== null && item.year !== undefined ? String(item.year) : '';
-  meta.textContent = yearText ? `Issue · ${yearText}` : 'Issue';
-  main.appendChild(meta);
+  const bg = COVER_GRADIENTS[index % COVER_GRADIENTS.length];
+  const title = typeof item.title === 'string' ? item.title : '';
 
-  li.appendChild(main);
+  const card = document.createElement('article');
+  card.className = 'tonal-card tonal-card--interactive';
+  card.style.cssText = 'padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:18px';
 
-  if (isHttpUrl(item.file_url)) {
-    const link = externalLink(item.file_url, 'file-link');
-    if (link) {
-      const ext = document.createElement('span');
-      ext.className = 'file-link__ext';
-      ext.textContent = extLabel(item.file_url);
-      link.append(ext, document.createTextNode('Open issue'));
-      li.appendChild(link);
-    }
-  } else {
-    const unavailable = document.createElement('span');
-    unavailable.className = 'file-link';
-    unavailable.setAttribute('aria-disabled', 'true');
-    unavailable.textContent = 'Link unavailable';
-    li.appendChild(unavailable);
-  }
+  const top = document.createElement('div');
+  top.innerHTML = `
+    <div style="background:${bg};color:#FFFFFF;border-radius:20px;aspect-ratio:4/3;padding:24px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.72" class="font-mono-tabular"><span>MATHZINE</span><span>${esc(yearText)}</span></div>
+      <span class="font-editorial" style="font-size:44px;line-height:1">${esc(yearText || '—')}</span>
+    </div>
+    <h3 class="font-editorial" style="font-size:22px">${esc(title)}</h3>
+    <p style="font-size:13.5px;color:var(--m3-ink-subtle);margin-top:4px">Issue · ${esc(yearText || '—')}</p>
+  `;
+  card.appendChild(top);
 
-  return li;
+  const link = pdfLinkElement(item.file_url, 'Open PDF ↗');
+  link.style.alignSelf = 'flex-start';
+  card.appendChild(link);
+  return card;
 }
 
 async function init() {
   if (typeof document === 'undefined') return;
 
-  const loadingEl = document.querySelector('[data-mathzine-loading]');
-  const listEl = document.querySelector('[data-mathzine-list]');
-  const emptyEl = document.querySelector('[data-mathzine-empty]');
-  const errorEl = document.querySelector('[data-mathzine-error]');
-  const errorMessageEl = document.querySelector('[data-mathzine-error-message]');
+  initShell({ activePage: 'mathzine', chapterLabel: 'Mathzine' });
 
-  if (!listEl && !loadingEl && !errorEl) return;
+  const gridEl = document.getElementById('issues-grid');
+  if (!gridEl) {
+    initStackSheets();
+    return;
+  }
+
+  note(gridEl, 'Loading issues…');
 
   try {
     const data = await getPublications({ collection: 'mathzine' });
-    const items = data && Array.isArray(data.items)
+    const items = Array.isArray(data?.items)
       ? data.items.filter((item) => item && typeof item === 'object')
       : [];
-
-    if (listEl) clear(listEl);
-    setHidden(loadingEl, true);
-    setHidden(errorEl, true);
-
+    clear(gridEl);
     if (items.length === 0) {
-      setHidden(listEl, true);
-      setHidden(emptyEl, false);
+      note(gridEl, 'Issues will be archived here once published.');
       return;
     }
-
-    if (listEl) {
-      for (const item of sortIssues(items)) {
-        listEl.appendChild(buildIssueRow(item));
-      }
-    }
-    setHidden(emptyEl, true);
-    setHidden(listEl, false);
+    sortPublications(items).forEach((item, index) => {
+      gridEl.appendChild(issueCard(item, index));
+    });
   } catch {
-    if (listEl) clear(listEl);
-    setHidden(loadingEl, true);
-    setHidden(listEl, true);
-    setHidden(emptyEl, true);
-    if (errorMessageEl) {
-      errorMessageEl.textContent =
-        'We couldn\u2019t load the Mathzine issues right now. Please try again in a moment.';
-    }
-    setHidden(errorEl, false);
+    note(gridEl, 'We couldn’t load the Mathzine issues right now. Please try again in a moment.');
+  } finally {
+    initStackSheets();
   }
 }
 
-init().catch(() => {
-  const loadingEl = typeof document !== 'undefined'
-    ? document.querySelector('[data-mathzine-loading]')
-    : null;
-  if (loadingEl) loadingEl.hidden = true;
-});
+init();

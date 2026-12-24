@@ -1,123 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Talks — Maths Club IISER Pune</title>
-  <meta name="description" content="Recorded talks and abstracts from the Maths Club, IISER Pune: Student Talks, Let's Talk Math, MS Talk Series, π-Day Talks, Professor Talks and Pólya Collective Talks.">
-  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <script type="module" src="/js/nav.js"></script>
-  <script type="module" src="/js/pages/talks.js"></script>
-</head>
-<body>
-  <div data-site-header></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Talks · Maths Club IISER Pune</title>
+    <meta name="description" content="Student talks, Let's Talk Math, MS Talk Series, π-Day Talks, Professor lectures, and Pólya reading circles." />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/m3/tokens.css" />
+    <link rel="stylesheet" href="/css/m3/base.css" />
+    <link rel="stylesheet" href="/css/m3/components.css" />
+    <link rel="stylesheet" href="/css/m3/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="site-header"></div>
 
-  <main id="main-content" class="site-main">
-    <section class="page-header">
-      <div class="container">
-        <h1 class="page-header__title">Talks</h1>
-        <p class="page-header__lead">
-          Abstracts and recordings from the club&rsquo;s six talk series: Student Talks,
-          Let&rsquo;s Talk Math, the MS Talk Series, &pi;-Day Talks, Professor Talks and
-          P&oacute;lya Collective Talks. Search by title, speaker or abstract, or filter
-          by series and year.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" aria-label="Talks archive">
-      <div class="container">
-        <div class="filter-bar" data-talks-filters>
-          <div class="filter-bar__group filter-bar__group--grow">
-            <label class="filter-bar__label" for="talks-search">Search talks</label>
-            <input class="input" id="talks-search" type="search" name="q" data-talks-q placeholder="Title, speaker or abstract" autocomplete="off" maxlength="100">
-          </div>
-          <div class="filter-bar__group">
-            <label class="filter-bar__label" for="talks-series">Series</label>
-            <select class="select" id="talks-series" data-talks-series>
-              <option value="">All series</option>
-              <option value="student-talks">Student Talks</option>
-              <option value="lets-talk-math">Let&rsquo;s Talk Math</option>
-              <option value="ms-talk-series">MS Talk Series</option>
-              <option value="pi-day-talks">&pi;-Day Talks</option>
-              <option value="professor-talks">Professor Talks</option>
-              <option value="polya-collective-talks">P&oacute;lya Collective Talks</option>
-            </select>
-          </div>
-          <div class="filter-bar__group">
-            <label class="filter-bar__label" for="talks-year">Year</label>
-            <select class="select" id="talks-year" data-talks-year>
-              <option value="">All years</option>
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
-              <option value="2023">2023</option>
-              <option value="2022">2022</option>
-            </select>
-          </div>
-          <button type="button" class="btn btn--ghost btn--sm filter-bar__reset" data-talks-reset>Reset filters</button>
+    <main class="main-shell" id="main-content">
+      <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
+        <div class="stack-sheet__inner container" style="padding-block:44px 56px">
+          <a href="/" style="display:inline-flex;font-size:13.5px;color:var(--m3-ink-subtle);margin-bottom:20px">← Home</a>
+          <h1 class="page-title">Talks &amp; Reading Circles</h1>
+          <p class="section-sub">Filter all six series or search by topic, speaker, and abstract.</p>
         </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
 
-        <p class="filter-summary" data-talks-summary aria-live="polite"></p>
-
-        <div class="stack">
-          <div class="grid grid--3" data-talks-loading aria-hidden="true">
-            <div class="skeleton-card">
-              <div class="skeleton skeleton--media"></div>
-              <div class="skeleton-card__body">
-                <span class="skeleton skeleton--text skeleton--line-short"></span>
-                <span class="skeleton skeleton--title"></span>
-                <span class="skeleton skeleton--text skeleton--line-long"></span>
-              </div>
-            </div>
-            <div class="skeleton-card">
-              <div class="skeleton skeleton--media"></div>
-              <div class="skeleton-card__body">
-                <span class="skeleton skeleton--text skeleton--line-short"></span>
-                <span class="skeleton skeleton--title"></span>
-                <span class="skeleton skeleton--text skeleton--line-long"></span>
-              </div>
-            </div>
-            <div class="skeleton-card">
-              <div class="skeleton skeleton--media"></div>
-              <div class="skeleton-card__body">
-                <span class="skeleton skeleton--text skeleton--line-short"></span>
-                <span class="skeleton skeleton--title"></span>
-                <span class="skeleton skeleton--text skeleton--line-long"></span>
-              </div>
+      <section class="stack-sheet stack-sheet--overlap" style="z-index:20;background:var(--sheet-talks)">
+        <div class="stack-sheet__inner container section-pad">
+          <div class="filter-bar">
+            <div id="talk-filters" class="filter-row" role="group" aria-label="Filter talks by series"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+              <label class="sr-only" for="talk-search">Filter talks</label>
+              <input id="talk-search" class="input-pill" type="search" placeholder="Filter by title, speaker or abstract..." maxlength="100" autocomplete="off" />
             </div>
           </div>
-
-          <div class="grid grid--3" data-talks-grid></div>
-
-          <div class="empty-state" data-talks-empty hidden>
-            <h2 class="empty-state__title">No talks match these filters</h2>
-            <p class="empty-state__text">
-              Try a different keyword, series or year, or clear the filters to see every
-              published talk.
-            </p>
-            <div class="empty-state__actions">
-              <a class="btn btn--secondary btn--sm" href="/talks/">Reset filters</a>
-            </div>
-          </div>
-
-          <div class="error-panel" data-talks-error hidden>
-            <p class="error-panel__title">We couldn&rsquo;t load the talks</p>
-            <p data-talks-error-message></p>
-            <div class="cluster">
-              <a class="btn btn--secondary btn--sm" href="/talks/">Reload talks</a>
-            </div>
-          </div>
+          <p class="font-mono-tabular" id="talk-summary" style="font-size:13px;color:var(--m3-ink-subtle);margin-bottom:14px" aria-live="polite"></p>
+          <div id="talks-list" class="talk-list"></div>
         </div>
-      </div>
-    </section>
-  </main>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
 
-  <div data-site-footer></div>
-</body>
+      <div class="stack-sheet stack-sheet--overlap" style="z-index:30;background:var(--sheet-footer)">
+        <div id="site-footer" class="stack-sheet__inner"></div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/talks.js"></script>
+  </body>
 </html>

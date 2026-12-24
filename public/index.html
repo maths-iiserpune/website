@@ -1,133 +1,158 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home — Maths Club IISER Pune</title>
-  <meta name="description" content="The student mathematics club of IISER Pune: problem-solving contests, student and invited talks, the Axiomathica olympiad and the Mathzine magazine.">
-  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <script type="module" src="/js/nav.js"></script>
-  <script type="module" src="/js/pages/home.js"></script>
-</head>
-<body>
-  <div data-site-header></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maths Club · IISER Pune</title>
+    <meta name="description" content="Student mathematics community at IISER Pune — talks, Pi-Week, Integration Bee, Axiomathica, and Mathzine." />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/m3/tokens.css" />
+    <link rel="stylesheet" href="/css/m3/base.css" />
+    <link rel="stylesheet" href="/css/m3/components.css" />
+    <link rel="stylesheet" href="/css/m3/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="site-header"></div>
 
-  <main id="main-content" class="site-main">
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="container">
-        <div class="hero__inner">
-          <p class="meta">Maths Club &middot; IISER Pune</p>
-          <h1 class="hero__title" id="hero-heading">Problem-solving, talks and contests, run by students at IISER Pune</h1>
-          <p class="hero__lead">
-            We are the student mathematics club of IISER Pune. Through the year we run
-            problem-solving contests, student and invited talks, the Axiomathica olympiad
-            and the club magazine Mathzine.
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="/events/">Browse events</a>
-            <a class="btn btn--secondary" href="/talks/">Explore talks</a>
-            <a class="btn btn--ghost" href="/about/">About the club</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--tight" data-home-announcements-section aria-labelledby="home-announcements-heading" hidden>
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-head__title" id="home-announcements-heading">Announcements</h2>
-        </div>
-        <div class="grid grid--2" data-home-announcements></div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="home-upcoming-heading">
-      <div class="container">
-        <div class="error-panel" data-home-error hidden></div>
-        <div class="section-head">
-          <h2 class="section-head__title" id="home-upcoming-heading">Upcoming events</h2>
-          <a class="link-arrow section-head__link" href="/events/">All events</a>
-        </div>
-        <div class="grid grid--3" data-home-events-upcoming></div>
-      </div>
-    </section>
-
-    <section class="section section--tinted" aria-labelledby="home-recent-events-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-head__title" id="home-recent-events-heading">Recent events</h2>
-          <a class="link-arrow section-head__link" href="/events/">All events</a>
-        </div>
-        <div class="grid grid--3" data-home-events-recent></div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="home-talks-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-head__title" id="home-talks-heading">Recent talks</h2>
-          <a class="link-arrow section-head__link" href="/talks/">All talks</a>
-        </div>
-        <div class="grid grid--3" data-home-talks></div>
-      </div>
-    </section>
-
-    <section class="section section--tinted" aria-labelledby="home-axiomathica-heading">
-      <div class="container">
-        <div class="grid grid--2">
-          <div>
-            <h2 id="home-axiomathica-heading">Axiomathica</h2>
-            <p class="lead">
-              Axiomathica is the club&rsquo;s inter-college mathematics contest for
-              undergraduate students, built around careful reasoning and written
-              problem-solving.
-            </p>
-          </div>
-          <div data-home-axiomathica>
-            <div class="card card--padded">
-              <h3 class="card__title card__title--sm">Contest, rules and papers</h3>
-              <p class="card__text card__text--full">
-                Read about the format and syllabus, and download previous question papers
-                with solutions.
-              </p>
-              <div class="card__actions">
-                <a class="btn btn--primary" href="/axiomathica/">Learn about Axiomathica</a>
+    <main class="main-shell" id="main-content">
+      <!-- Sheet 1: Hero & Announcements -->
+      <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
+        <div class="stack-sheet__inner container" style="padding-top:20px;padding-bottom:76px">
+          <div class="hero-frame">
+            <img class="hero-frame__img" src="/assets/images/hero-campus.jpg" alt="Sunlit modern university science campus courtyard" />
+            <div class="hero-frame__scrim" aria-hidden="true"></div>
+            <div class="hero-frame__content">
+              <p class="hero-kicker">Student Activities Council · IISER Pune</p>
+              <h1 class="hero-title">Where curiosity meets community.</h1>
+              <p class="hero-lead">A welcoming home for mathematics at IISER Pune — student talks, informal discussions, Pi-Week puzzles, Axiomathica, and annual issues of Mathzine.</p>
+              <div class="hero-actions">
+                <a class="ihb ihb--hero-primary" href="/axiomathica/">
+                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Explore Axiomathica</span></span>
+                  <span class="ihb__hover" aria-hidden="true">Explore Axiomathica →</span>
+                </a>
+                <a class="ihb ihb--hero-glass" href="/talks/">
+                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Browse talks</span></span>
+                  <span class="ihb__hover" aria-hidden="true">Browse talks →</span>
+                </a>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="section section--tight" aria-labelledby="home-explore-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-head__title" id="home-explore-heading">Explore</h2>
-        </div>
-        <div class="grid grid--3">
-          <article class="card card--padded">
-            <h3 class="card__title card__title--sm"><a href="/axiomathica/">Axiomathica</a></h3>
-            <p class="card__text card__text--full">Rules, syllabus and previous question papers from the contest.</p>
-          </article>
-          <article class="card card--padded">
-            <h3 class="card__title card__title--sm"><a href="/mathzine/">Mathzine</a></h3>
-            <p class="card__text card__text--full">Every issue of the club magazine, available as a downloadable PDF.</p>
-          </article>
-          <article class="card card--padded">
-            <h3 class="card__title card__title--sm"><a href="/search/">Search the archive</a></h3>
-            <p class="card__text card__text--full">Find events, talks, papers and pages across the club archive.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-  </main>
+          <div class="tonal-card highlights-bar">
+            <div>
+              <div class="meta-line"><span style="color:var(--m3-primary);font-weight:600">Competition</span><span aria-hidden="true">·</span><span class="font-mono-tabular">Proof Olympiad</span></div>
+              <a href="/axiomathica/" style="font-weight:500;font-size:15.5px">Axiomathica past papers, solutions &amp; syllabus ↗</a>
+            </div>
+            <div>
+              <div class="meta-line"><span style="color:var(--m3-primary);font-weight:600">Publication</span><span aria-hidden="true">·</span><span class="font-mono-tabular">Annual Magazine</span></div>
+              <a href="/mathzine/" style="font-weight:500;font-size:15.5px">Read Mathzine — student essays, visual proofs &amp; annual editions ↗</a>
+            </div>
+          </div>
 
-  <div data-site-footer></div>
-</body>
+          <div class="announcement-stack" id="home-announcements" aria-label="Club announcements" hidden>
+            <div id="home-announcements-list"></div>
+          </div>
+        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
+
+      <!-- Sheet 2: Events -->
+      <section id="events" class="stack-sheet stack-sheet--overlap" style="z-index:20;background:var(--sheet-events)">
+        <div class="stack-sheet__inner container section-pad">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Events &amp; Celebrations</h2>
+              <p class="section-sub">Annual traditions, puzzle hunts, and institute-wide gatherings across the campus calendar.</p>
+            </div>
+            <a href="/events/" style="color:var(--m3-primary);font-weight:600;font-size:14px">View all events →</a>
+          </div>
+          <div id="home-events-upcoming"></div>
+          <div id="home-events-recent-wrap" hidden>
+            <div class="section-head" style="margin-top:56px">
+              <div>
+                <h3 class="section-title" style="font-size:clamp(1.5rem,2.3vw,2rem)">Recently Concluded</h3>
+                <p class="section-sub">Past editions with sessions, summaries, and write-ups in the archive.</p>
+              </div>
+              <a href="/events/" style="color:var(--m3-primary);font-weight:600;font-size:14px">Events archive →</a>
+            </div>
+            <div id="home-events-recent"></div>
+          </div>
+        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
+
+      <!-- Sheet 3: Talks -->
+      <section id="talks" class="stack-sheet stack-sheet--overlap" style="z-index:30;background:var(--sheet-talks)">
+        <div class="stack-sheet__inner container section-pad">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Talks &amp; Reading Circles</h2>
+              <p class="section-sub">Six recurring formats spanning peer dialogues, MS thesis stories, Pólya seminars, and faculty lectures.</p>
+            </div>
+            <a href="/talks/" style="color:var(--m3-primary);font-weight:600;font-size:14px">Open full archive →</a>
+          </div>
+          <div id="home-talk-filters" class="filter-row" role="group" aria-label="Filter talks by series"></div>
+          <div id="home-talks" class="talk-list"></div>
+        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
+
+      <!-- Sheet 4: Axiomathica & Mathzine -->
+      <section id="axiomathica" class="stack-sheet stack-sheet--overlap" style="z-index:35;background:var(--sheet-publications)">
+        <div class="stack-sheet__inner container section-pad">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Competitions &amp; Publications</h2>
+              <p class="section-sub">Our flagship undergraduate proof Olympiad and annual student magazine archive.</p>
+            </div>
+          </div>
+          <div class="feature-split">
+            <article class="feature-panel surface-mint">
+              <div>
+                <p style="font-size:13px;font-weight:600;color:var(--m3-on-primary-container);margin-bottom:12px">Flagship Competition · Undergraduate Olympiad</p>
+                <h3 class="font-editorial" style="font-size:clamp(2rem,3.4vw,2.65rem);font-weight:500">Axiomathica</h3>
+                <p style="margin-top:14px;font-size:15.5px;line-height:1.68;color:var(--m3-ink-muted);max-width:46ch">A proof-based undergraduate contest exploring real and complex analysis, point-set topology, and abstract algebra.</p>
+              </div>
+              <div>
+                <div id="home-axo-panel"></div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:18px">
+                  <span class="font-mono-tabular" style="font-size:13.5px;color:var(--m3-ink-muted)">Syllabus · Rules · Past paper PDFs</span>
+                  <a class="ihb ihb--primary ihb--sm" href="/axiomathica/">
+                    <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Browse past papers</span></span>
+                    <span class="ihb__hover" aria-hidden="true">Browse past papers →</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+            <article class="feature-panel surface-aqua">
+              <div>
+                <p style="font-size:13px;font-weight:600;color:var(--m3-on-primary-container);margin-bottom:12px">Annual Magazine</p>
+                <h3 class="font-editorial" style="font-size:clamp(1.85rem,2.8vw,2.3rem);font-weight:500">Mathzine</h3>
+                <p style="margin-top:12px;font-size:15px;line-height:1.65;color:var(--m3-ink-muted)">Student essays, visual proofs, puzzles, and mathematical storytelling curated across batches.</p>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:14px">
+                <span class="font-mono-tabular" style="font-size:13.5px;color:var(--m3-ink-muted)">Issue archive</span>
+                <a class="ihb ihb--tonal ihb--sm" href="/mathzine/">
+                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Read issues</span></span>
+                  <span class="ihb__hover" aria-hidden="true">Read issues →</span>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
+
+      <!-- Footer -->
+      <div id="about" class="stack-sheet stack-sheet--overlap" style="z-index:38;background:var(--sheet-footer)">
+        <div id="site-footer" class="stack-sheet__inner"></div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/home.js"></script>
+  </body>
 </html>

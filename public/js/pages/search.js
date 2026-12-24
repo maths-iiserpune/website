@@ -8,12 +8,12 @@
  */
 
 import { search } from '../api.js';
+import { initShell } from '../nav.js';
+import { initStackSheets } from '../stack.js';
 import {
   buildFilterUrl,
-  clear,
   currentParams,
   ENTITY_LABELS,
-  esc,
   isAbortError,
   isSafeSlug,
   isYear,
@@ -23,6 +23,7 @@ import {
   setHidden,
   showToast,
 } from './shared.js';
+import { clear, esc } from './ui.js';
 
 const SEARCH_PATH = '/search/';
 const Q_MAX = 120;
@@ -106,6 +107,8 @@ async function copyText(text) {
 function init() {
   if (typeof document === 'undefined') return;
 
+  initShell({ activePage: 'search', chapterLabel: 'Search' });
+
   const formEl = document.querySelector('[data-search-form]');
   const qInput = document.querySelector('[data-search-q]');
   const typeSelect = document.querySelector('[data-search-type]');
@@ -122,6 +125,8 @@ function init() {
   const toastRegion = document.querySelector('[data-toast-region]');
 
   if (!resultsEl && !qInput) return;
+
+  initStackSheets();
 
   const allowedYears = optionValues(yearSelect);
   const allowedSeries = optionValues(seriesSelect);

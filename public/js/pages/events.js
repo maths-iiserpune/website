@@ -1,133 +1,116 @@
 /**
- * events.js — Events listing page (/events/) with series + year filters.
+ * events.js — Ported /events/ listing (M3 design) wired to GET /api/events.
  *
- * Data: GET /api/events?series=&year=. Filters live in the URL and are synced
- * with `history.replaceState`; stale responses are aborted/ignored.
+ * Series pills are derived from the live event series returned by the API
+ * (`series_slug` / `series_name`), with an optional year select built from the
+ * editions present. Filters are pushed to the API (`?series=&year=`) and kept
+ * in the URL via `history.replaceState`. Cards link to `/events/<slug>`.
  */
 
 import { getEvents, ApiError } from '../api.js';
+import { initShell } from '../nav.js';
+import { initStackSheets } from '../stack.js';
 import {
-  buildEventCard,
   buildFilterUrl,
-  clear,
   currentParams,
   isAbortError,
   isSafeSlug,
   isYear,
   replaceUrl,
-  setHidden,
 } from './shared.js';
+import { clean, clear, errorNote, esc, eventCard, note } from './ui.js';
 
 const EVENTS_PATH = '/events/';
-
-function optionValues(select) {
-  if (!select) return new Set();
-  return new Set(
-    Array.from(select.options)
-      .map((option) => option.value)
-      .filter((value) => value !== '')
-  );
-}
 
 function init() {
   if (typeof document === 'undefined') return;
 
-  const seriesSelect = document.querySelector('[data-events-series]');
-  const yearSelect = document.querySelector('[data-events-year]');
-  const resetButton = document.querySelector('[data-events-reset]');
-  const loadingEl = document.querySelector('[data-events-loading]');
-  const gridEl = document.querySelector('[data-events-grid]');
-  const summaryEl = document.querySelector('[data-events-summary]');
-  const emptyEl = document.querySelector('[data-events-empty]');
-  const errorEl = document.querySelector('[data-events-error]');
-  const errorMessageEl = document.querySelector('[data-events-error-message]');
+  initShell({ activePage: 'events', chapterLabel: 'Events' });
 
-  if (!gridEl) return;
+  const filtersEl = document.getElementById('event-filters');
+  const gridEl = document.getElementById('events-grid');
+  const summaryEl = document.getElementById('event-summary');
+  const yearSelect = document.getElementById('event-year');
 
-  const allowedSeries = optionValues(seriesSelect);
-  const allowedYears = optionValues(yearSelect);
-  const seriesLabels = new Map();
-  if (seriesSelect) {
-    for (const option of Array.from(seriesSelect.options)) {
-      if (option.value) seriesLabels.set(option.value, option.textContent.trim());
-    }
+  if (!gridEl) {
+    initStackSheets();
+    return;
   }
 
+  let allSeries = [];
+  let allYears = [];
+  let activeSeries = 'all';
+  let activeYear = '';
   let requestSeq = 0;
   let controller = null;
 
-  function readFilters() {
-    const series = seriesSelect ? seriesSelect.value : '';
-    const year = yearSelect ? yearSelect.value : '';
-    return {
-      series: allowedSeries.has(series) && isSafeSlug(series) ? series : '',
-      year: allowedYears.has(year) && isYear(year) ? year : '',
-    };
-  }
+  const syncUrl = () => {
+    replaceUrl(
+      buildFilterUrl(EVENTS_PATH, [
+        ['series', activeSeries === 'all' ? '' : activeSeries],
+        ['year', activeYear],
+      ])
+    );
+  };
 
-  function syncUrl(filters) {
-    const url = buildFilterUrl(EVENTS_PATH, [
-      ['series', filters.series],
-      ['year', filters.year],
-    ]);
-    replaceUrl(url);
-  }
+  const renderPills = () => {
+    if (!filtersEl) return;
+    clear(filtersEl);
 
-  function showLoading() {
-    setHidden(loadingEl, false);
-    setHidden(gridEl, true);
-    setHidden(emptyEl, true);
-    setHidden(errorEl, true);
-    if (summaryEl) summaryEl.textContent = '';
-  }
+    const options = [{ slug: 'all', name: 'All' }, ...allSeries];
 
-  function renderSummary(count, filters) {
-    if (!summaryEl) return;
-    const base = `${count} ${count === 1 ? 'event' : 'events'}`;
-    const hints = [];
-    if (filters.series && seriesLabels.has(filters.series)) {
-      hints.push(seriesLabels.get(filters.series));
+    for (const option of options) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'filter-pill';
+      button.setAttribute('data-active', option.slug === activeSeries ? 'true' : 'false');
+      button.innerHTML = `<span>${esc(clean(option.name) || 'Series')}</span>`;
+      button.addEventListener('click', () => {
+        activeSeries = option.slug;
+        syncUrl();
+        renderPills();
+        load();
+      });
+      filtersEl.appendChild(button);
     }
-    if (filters.year) hints.push(filters.year);
-    summaryEl.textContent = hints.length ? `${base} · ${hints.join(' · ')}` : base;
-  }
+  };
 
-  function renderEvents(items, filters) {
-    clear(gridEl);
-    const list = Array.isArray(items) ? items.filter((item) => item && typeof item === 'object') : [];
-    renderSummary(list.length, filters);
+  const renderYears = () => {
+    if (!yearSelect) return;
+    clear(yearSelect);
+    const first = document.createElement('option');
+    first.value = '';
+    first.textContent = 'All years';
+    yearSelect.appendChild(first);
+    for (const year of allYears) {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      yearSelect.appendChild(option);
+    }
+    yearSelect.value = activeYear;
+  };
 
-    if (list.length === 0) {
-      setHidden(gridEl, true);
-      setHidden(emptyEl, false);
-      setHidden(errorEl, true);
+  const renderSummary = (count) => {
+    if (!summaryEl) return;
+    const seriesName = allSeries.find((s) => s.slug === activeSeries)?.name;
+    const hints = [];
+    if (seriesName) hints.push(seriesName);
+    if (activeYear) hints.push(activeYear);
+    summaryEl.textContent = `${count} ${count === 1 ? 'event' : 'events'}${
+      hints.length ? ` · ${hints.join(' · ')}` : ''
+    }`;
+  };
+
+  const showError = (error) => {
+    if (error instanceof ApiError && error.status === 400) {
+      errorNote(gridEl, 'Those filters aren’t valid. Clear them and try a different search.');
       return;
     }
+    errorNote(gridEl, 'We couldn’t load events right now. Please try again in a moment.');
+  };
 
-    for (const event of list) {
-      const card = buildEventCard(event);
-      if (card) gridEl.appendChild(card);
-    }
-    setHidden(emptyEl, true);
-    setHidden(errorEl, true);
-    setHidden(gridEl, false);
-  }
-
-  function showError(error) {
-    clear(gridEl);
-    setHidden(gridEl, true);
-    setHidden(emptyEl, true);
-    if (summaryEl) summaryEl.textContent = '';
-    if (errorMessageEl) {
-      errorMessageEl.textContent =
-        error instanceof ApiError && error.status === 404
-          ? 'No events were found.'
-          : 'We couldn\u2019t load events right now. Please try again in a moment.';
-    }
-    setHidden(errorEl, false);
-  }
-
-  async function load(filters) {
+  async function load() {
     requestSeq += 1;
     const seq = requestSeq;
     if (controller) {
@@ -140,59 +123,85 @@ function init() {
     controller = typeof AbortController === 'function' ? new AbortController() : null;
     const signal = controller ? controller.signal : undefined;
 
-    syncUrl(filters);
-    showLoading();
+    note(gridEl, 'Loading events…');
+    if (summaryEl) summaryEl.textContent = '';
 
     const params = {};
-    if (filters.series) params.series = filters.series;
-    if (filters.year) params.year = filters.year;
+    if (activeSeries !== 'all') params.series = activeSeries;
+    if (activeYear) params.year = activeYear;
 
     try {
       const data = await getEvents(params, signal ? { signal } : undefined);
       if (seq !== requestSeq) return;
-      const items = data && Array.isArray(data.items) ? data.items : [];
-      renderEvents(items, filters);
+      const items = Array.isArray(data?.items)
+        ? data.items.filter((item) => item && typeof item === 'object')
+        : [];
+      clear(gridEl);
+      renderSummary(items.length);
+      if (items.length === 0) {
+        note(gridEl, 'No events match these filters yet.');
+        return;
+      }
+      for (const event of items) gridEl.appendChild(eventCard(event));
     } catch (error) {
       if (isAbortError(error) || seq !== requestSeq) return;
       showError(error);
-    } finally {
-      if (seq === requestSeq) {
-        setHidden(loadingEl, true);
-      }
     }
   }
 
-  // Initial state from the URL (only values that exist in the selects).
-  const initial = currentParams();
-  const initialSeries = (initial.get('series') || '').trim();
-  const initialYear = (initial.get('year') || '').trim();
-  const startFilters = {
-    series: allowedSeries.has(initialSeries) && isSafeSlug(initialSeries) ? initialSeries : '',
-    year: allowedYears.has(initialYear) && isYear(initialYear) ? initialYear : '',
-  };
-  if (seriesSelect) seriesSelect.value = startFilters.series;
-  if (yearSelect) yearSelect.value = startFilters.year;
+  // Initial load: fetch everything once to build the series/year options from
+  // the live taxonomy, then apply any valid URL filters.
+  (async () => {
+    const initial = currentParams();
+    activeYear = (initial.get('year') || '').trim();
+    if (!isYear(activeYear)) activeYear = '';
 
-  if (seriesSelect) {
-    seriesSelect.addEventListener('change', () => {
-      load(readFilters());
-    });
-  }
-  if (yearSelect) {
-    yearSelect.addEventListener('change', () => {
-      load(readFilters());
-    });
-  }
-  if (resetButton) {
-    resetButton.addEventListener('click', () => {
-      if (seriesSelect) seriesSelect.value = '';
-      if (yearSelect) yearSelect.value = '';
-      load({ series: '', year: '' });
-    });
-  }
+    const requestedSeries = (initial.get('series') || '').trim();
+    if (isSafeSlug(requestedSeries)) activeSeries = requestedSeries;
 
-  // Clean the URL if it carried invalid filter values, then fetch.
-  load(startFilters);
+    note(gridEl, 'Loading events…');
+    try {
+      const data = await getEvents();
+      const items = Array.isArray(data?.items)
+        ? data.items.filter((item) => item && typeof item === 'object')
+        : [];
+
+      const seriesMap = new Map();
+      const yearSet = new Set();
+      for (const event of items) {
+        const slug = clean(event.series_slug);
+        const name = clean(event.series_name);
+        if (isSafeSlug(slug) && !seriesMap.has(slug)) {
+          seriesMap.set(slug, { slug, name: name || slug });
+        }
+        const year = event.edition_year !== null && event.edition_year !== undefined
+          ? String(event.edition_year)
+          : '';
+        if (isYear(year)) yearSet.add(year);
+      }
+      allSeries = Array.from(seriesMap.values());
+      allYears = Array.from(yearSet).sort((a, b) => Number(b) - Number(a));
+
+      if (activeSeries !== 'all' && !seriesMap.has(activeSeries)) activeSeries = 'all';
+      if (activeYear && !yearSet.has(activeYear)) activeYear = '';
+
+      renderPills();
+      renderYears();
+      if (yearSelect) {
+        yearSelect.addEventListener('change', () => {
+          activeYear = isYear(yearSelect.value) ? yearSelect.value : '';
+          syncUrl();
+          load();
+        });
+      }
+      syncUrl();
+      await load();
+    } catch (error) {
+      if (!isAbortError(error)) showError(error);
+    } finally {
+      initStackSheets();
+    }
+  })();
 }
 
 init();

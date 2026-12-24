@@ -1,151 +1,158 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Search the archive — Maths Club IISER Pune</title>
-  <meta name="description" content="Search events, talks, publications, team rosters and pages across the Maths Club, IISER Pune archive. Filter by type, year and series.">
-  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <script type="module" src="/js/nav.js"></script>
-  <script type="module" src="/js/pages/search.js"></script>
-</head>
-<body>
-  <div data-site-header></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Search the archive · Maths Club IISER Pune</title>
+    <meta name="description" content="Search events, talks, publications, team rosters and pages across the Maths Club, IISER Pune archive. Filter by type, year and series." />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/m3/tokens.css" />
+    <link rel="stylesheet" href="/css/m3/base.css" />
+    <link rel="stylesheet" href="/css/m3/components.css" />
+    <link rel="stylesheet" href="/css/m3/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="site-header"></div>
 
-  <main id="main-content" class="site-main">
-    <section class="page-header">
-      <div class="container">
-        <p class="meta">Archive</p>
-        <h1 class="page-header__title">Search the archive</h1>
-        <p class="page-header__lead">
-          Look across events, talks, Axiomathica and Mathzine publications, team rosters
-          and site pages. Repeat a search or filter combination by copying the address
-          bar &mdash; every filter stays in the URL.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" aria-label="Search">
-      <div class="container">
-        <form class="search-form" data-search-form role="search">
-          <div class="search-form__field">
-            <label class="sr-only" for="search-q">Search the archive</label>
-            <svg class="search-form__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <circle cx="11" cy="11" r="7"/>
-              <path d="m20 20-3.6-3.6"/>
-            </svg>
-            <input class="input search-form__input" id="search-q" type="search" name="q" data-search-q autocomplete="off" maxlength="120" aria-label="Search" placeholder="e.g. Integration Bee, Pólya, axiomathica">
-          </div>
-          <button type="submit" class="btn btn--primary search-form__submit">Search</button>
-        </form>
-
-        <div class="filter-bar" role="group" aria-label="Search filters">
-          <div class="filter-bar__group">
-            <label class="filter-bar__label" for="search-type">Type</label>
-            <select class="select" id="search-type" data-search-type>
-              <option value="">All types</option>
-              <option value="event">Events</option>
-              <option value="talk">Talks</option>
-              <option value="publication">Publications</option>
-              <option value="team">Team</option>
-              <option value="page">Pages</option>
-            </select>
-          </div>
-          <div class="filter-bar__group">
-            <label class="filter-bar__label" for="search-year">Year</label>
-            <select class="select" id="search-year" data-search-year>
-              <option value="">All years</option>
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
-              <option value="2023">2023</option>
-              <option value="2022">2022</option>
-              <option value="2021">2021</option>
-              <option value="2020">2020</option>
-              <option value="2019">2019</option>
-              <option value="2018">2018</option>
-            </select>
-          </div>
-          <div class="filter-bar__group">
-            <label class="filter-bar__label" for="search-series">Series</label>
-            <select class="select" id="search-series" data-search-series>
-              <option value="">All series</option>
-              <optgroup label="Event series">
-                <option value="pi-week">Pi-Week / &pi;-Day</option>
-                <option value="may-12-initiative">May 12 Initiative</option>
-                <option value="integration-bee">Integration Bee</option>
-                <option value="sudoku">Sudoku Contest</option>
-              </optgroup>
-              <optgroup label="Talk series">
-                <option value="student-talks">Student Talks</option>
-                <option value="lets-talk-math">Let&rsquo;s Talk Math</option>
-                <option value="ms-talk-series">MS Talk Series</option>
-                <option value="pi-day-talks">&pi;-Day Talks</option>
-                <option value="professor-talks">Professor Talks</option>
-                <option value="polya-collective-talks">P&oacute;lya Collective Talks</option>
-              </optgroup>
-              <optgroup label="Publications">
-                <option value="mathzine">Mathzine</option>
-                <option value="axiomathica">Axiomathica</option>
-              </optgroup>
-              <optgroup label="Team">
-                <option value="team">Team roster</option>
-              </optgroup>
-            </select>
-          </div>
-          <button type="button" class="btn btn--ghost btn--sm filter-bar__reset" data-search-reset>Reset</button>
-        </div>
-
-        <div class="stack">
-          <p class="lead" data-search-idle>
-            Type a keyword to search events, talks, publications, team and pages.
+    <main class="main-shell" id="main-content">
+      <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
+        <div class="stack-sheet__inner container" style="padding-block:44px 56px">
+          <a href="/" style="display:inline-flex;font-size:13.5px;color:var(--m3-ink-subtle);margin-bottom:20px">← Home</a>
+          <h1 class="page-title">Search the archive</h1>
+          <p class="section-sub">
+            Look across events, talks, Axiomathica and Mathzine publications, team rosters
+            and site pages. Repeat a search or filter combination by copying the address
+            bar &mdash; every filter stays in the URL.
           </p>
+        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
 
-          <div data-search-loading hidden aria-hidden="true">
-            <div class="skeleton-card">
-              <div class="skeleton-card__body">
-                <span class="skeleton skeleton--text skeleton--line-short"></span>
-                <span class="skeleton skeleton--title"></span>
-                <span class="skeleton skeleton--text skeleton--line-long"></span>
+      <section class="stack-sheet stack-sheet--overlap" style="z-index:20;background:var(--sheet-events)">
+        <div class="stack-sheet__inner container section-pad" aria-label="Search">
+          <form class="search-form" data-search-form role="search">
+            <div class="search-form__field">
+              <label class="sr-only" for="search-q">Search the archive</label>
+              <input class="input-pill search-form__input" id="search-q" type="search" name="q" data-search-q autocomplete="off" maxlength="120" aria-label="Search" placeholder="e.g. Integration Bee, Pólya, axiomathica" />
+            </div>
+            <button type="submit" class="ihb ihb--primary">
+              <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Search</span></span>
+              <span class="ihb__hover" aria-hidden="true">Search →</span>
+            </button>
+          </form>
+
+          <div class="filter-bar" role="group" aria-label="Search filters">
+            <div class="filter-bar__group">
+              <label class="filter-bar__label" for="search-type">Type</label>
+              <select class="input-pill" id="search-type" data-search-type>
+                <option value="">All types</option>
+                <option value="event">Events</option>
+                <option value="talk">Talks</option>
+                <option value="publication">Publications</option>
+                <option value="team">Team</option>
+                <option value="page">Pages</option>
+              </select>
+            </div>
+            <div class="filter-bar__group">
+              <label class="filter-bar__label" for="search-year">Year</label>
+              <select class="input-pill" id="search-year" data-search-year>
+                <option value="">All years</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+                <option value="2020">2020</option>
+                <option value="2019">2019</option>
+                <option value="2018">2018</option>
+              </select>
+            </div>
+            <div class="filter-bar__group">
+              <label class="filter-bar__label" for="search-series">Series</label>
+              <select class="input-pill" id="search-series" data-search-series>
+                <option value="">All series</option>
+                <optgroup label="Event series">
+                  <option value="pi-week">Pi-Week / &pi;-Day</option>
+                  <option value="may-12-initiative">May 12 Initiative</option>
+                  <option value="integration-bee">Integration Bee</option>
+                  <option value="sudoku">Sudoku Contest</option>
+                </optgroup>
+                <optgroup label="Talk series">
+                  <option value="student-talks">Student Talks</option>
+                  <option value="lets-talk-math">Let&rsquo;s Talk Math</option>
+                  <option value="ms-talk-series">MS Talk Series</option>
+                  <option value="pi-day-talks">&pi;-Day Talks</option>
+                  <option value="professor-talks">Professor Talks</option>
+                  <option value="polya-collective-talks">P&oacute;lya Collective Talks</option>
+                </optgroup>
+                <optgroup label="Publications">
+                  <option value="mathzine">Mathzine</option>
+                  <option value="axiomathica">Axiomathica</option>
+                </optgroup>
+                <optgroup label="Team">
+                  <option value="team">Team roster</option>
+                </optgroup>
+              </select>
+            </div>
+            <button type="button" class="filter-pill filter-bar__reset" data-search-reset data-active="false">
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <div class="detail-stack">
+            <p class="section-sub" data-search-idle>
+              Type a keyword to search events, talks, publications, team and pages.
+            </p>
+
+            <div data-search-loading hidden aria-hidden="true">
+              <p class="skeleton skeleton--text skeleton--line-short"></p>
+              <p class="skeleton skeleton--title"></p>
+              <p class="skeleton skeleton--text skeleton--line-long"></p>
+            </div>
+
+            <p class="font-mono-tabular" style="font-size:13px;color:var(--m3-ink-subtle);margin-top:-8px" data-search-summary aria-live="polite"></p>
+
+            <ol class="result-list" data-search-results></ol>
+
+            <div class="empty-state" data-search-empty hidden>
+              <h2 class="detail-heading">No results found</h2>
+              <p class="section-sub" style="margin-bottom:16px">
+                Try a shorter keyword, a different spelling, or clear a filter to widen the
+                search across the archive.
+              </p>
+              <a class="ihb ihb--tonal ihb--sm" href="/search/">
+                <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Clear search</span></span>
+                <span class="ihb__hover" aria-hidden="true">Clear search →</span>
+              </a>
+            </div>
+
+            <div class="error-panel" data-search-error hidden>
+              <p class="error-panel__title">Search is unavailable right now</p>
+              <p data-search-error-message></p>
+              <div class="ihb-row">
+                <a class="ihb ihb--tonal ihb--sm" href="/search/">
+                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Try again</span></span>
+                  <span class="ihb__hover" aria-hidden="true">Try again →</span>
+                </a>
               </div>
             </div>
           </div>
-
-          <p class="filter-summary" data-search-summary aria-live="polite"></p>
-
-          <ol class="result-list" data-search-results></ol>
-
-          <div class="empty-state" data-search-empty hidden>
-            <h2 class="empty-state__title">No results found</h2>
-            <p class="empty-state__text">
-              Try a shorter keyword, a different spelling, or clear a filter to widen the
-              search across the archive.
-            </p>
-            <div class="empty-state__actions">
-              <a class="btn btn--secondary btn--sm" href="/search/">Clear search</a>
-            </div>
-          </div>
-
-          <div class="error-panel" data-search-error hidden>
-            <p class="error-panel__title">Search is unavailable right now</p>
-            <p data-search-error-message></p>
-            <div class="cluster">
-              <a class="btn btn--secondary btn--sm" href="/search/">Try again</a>
-            </div>
-          </div>
         </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
+
+      <div class="stack-sheet stack-sheet--overlap" style="z-index:30;background:var(--sheet-footer)">
+        <div id="site-footer" class="stack-sheet__inner"></div>
       </div>
-    </section>
-  </main>
+    </main>
 
-  <div class="toast-region" data-toast-region role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="toast-region" data-toast-region role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <div data-site-footer></div>
-</body>
+    <script type="module" src="/js/pages/search.js"></script>
+  </body>
 </html>

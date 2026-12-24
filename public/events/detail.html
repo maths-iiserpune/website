@@ -1,119 +1,123 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Event — Maths Club IISER Pune</title>
-  <meta name="description" content="Details, sessions and registration links for an event organised by the Maths Club, IISER Pune.">
-  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <script type="module" src="/js/nav.js"></script>
-  <script type="module" src="/js/pages/event-detail.js"></script>
-</head>
-<body>
-  <div data-site-header></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Event · Maths Club IISER Pune</title>
+    <meta name="description" content="Details, sessions and registration links for an event organised by the Maths Club, IISER Pune." />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/m3/tokens.css" />
+    <link rel="stylesheet" href="/css/m3/base.css" />
+    <link rel="stylesheet" href="/css/m3/components.css" />
+    <link rel="stylesheet" href="/css/m3/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="site-header"></div>
 
-  <main id="main-content" class="site-main" data-event-detail>
-    <div data-event-loading aria-hidden="true">
-      <div class="detail-header">
-        <div class="container">
+    <main class="main-shell" id="main-content" data-event-detail>
+      <!-- Loading skeleton -->
+      <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)" data-event-loading aria-hidden="true">
+        <div class="stack-sheet__inner container detail-hero">
           <p class="skeleton skeleton--text skeleton--line-short"></p>
-          <p class="skeleton skeleton--title" aria-hidden="true"></p>
+          <p class="skeleton skeleton--title"></p>
           <p class="skeleton skeleton--text skeleton--line-long"></p>
           <p class="skeleton skeleton--text skeleton--line-long"></p>
           <p class="skeleton skeleton--text skeleton--line-short"></p>
         </div>
-      </div>
-      <div class="section">
-        <div class="container">
-          <div class="with-sidebar">
-            <div class="stack">
-              <p class="skeleton skeleton--text skeleton--line-long"></p>
-              <p class="skeleton skeleton--text skeleton--line-long"></p>
-              <p class="skeleton skeleton--text skeleton--line-short"></p>
-            </div>
-            <div class="with-sidebar__aside">
-              <div class="aside-card">
-                <p class="skeleton skeleton--text skeleton--line-short"></p>
-                <p class="skeleton skeleton--text skeleton--line-long"></p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section section--tight" data-event-error hidden>
-      <div class="container container--narrow">
-        <div class="error-panel">
-          <p class="error-panel__title">We couldn&rsquo;t load this event</p>
-          <p data-event-error-message></p>
-          <div class="cluster">
-            <a class="btn btn--secondary" href="/events/">Back to all events</a>
-            <a class="btn btn--ghost" href="/search/">Search the site</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div data-event-content hidden>
-      <header class="detail-header">
-        <div class="container">
-          <p class="meta"><a href="/events/">&larr; All events</a></p>
-          <div class="badge-row">
-            <span class="badge" data-event-series></span>
-            <span class="badge" data-event-status></span>
-          </div>
-          <h1 class="detail-title" data-event-title></h1>
-          <dl class="detail-meta" data-event-meta></dl>
-          <div class="cluster" data-event-registration></div>
-        </div>
-      </header>
-
-      <section class="section">
-        <div class="container">
-          <div class="with-sidebar">
-            <div class="stack">
-              <div class="prose" data-event-summary></div>
-
-              <div data-event-sessions-section>
-                <h2>Sessions</h2>
-                <ol class="session-list" data-event-sessions></ol>
-              </div>
-            </div>
-
-            <aside class="with-sidebar__aside" aria-label="Event details and links">
-              <div data-event-poster hidden></div>
-
-              <div class="aside-card">
-                <h2 class="aside-card__title">Series &amp; edition</h2>
-                <p class="aside-card__value">
-                  Events run by the Maths Club are grouped by series and edition year.
-                  Browse the full archive for other editions.
-                </p>
-                <a class="btn btn--secondary btn--sm" href="/events/">Browse all events</a>
-              </div>
-
-              <div class="aside-card">
-                <h2 class="aside-card__title">Talks archive</h2>
-                <p class="aside-card__value">
-                  Looking for recorded lectures or abstracts? The talks archive holds
-                  student, invited and P&oacute;lya Collective sessions.
-                </p>
-                <a class="btn btn--secondary btn--sm" href="/talks/">Browse talks</a>
-              </div>
-            </aside>
-          </div>
-        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
       </section>
-    </div>
-  </main>
 
-  <div data-site-footer></div>
-</body>
+      <!-- Error state -->
+      <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)" data-event-error hidden>
+        <div class="stack-sheet__inner container section-pad">
+          <div class="error-panel">
+            <p class="error-panel__title">We couldn&rsquo;t load this event</p>
+            <p data-event-error-message></p>
+            <div class="ihb-row">
+              <a class="ihb ihb--tonal ihb--sm" href="/events/">
+                <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Back to all events</span></span>
+                <span class="ihb__hover" aria-hidden="true">Back to all events →</span>
+              </a>
+              <a class="ihb ihb--tonal ihb--sm" href="/search/">
+                <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Search the site</span></span>
+                <span class="ihb__hover" aria-hidden="true">Search the site →</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
+
+      <!-- Event content -->
+      <div data-event-content hidden>
+        <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
+          <div class="stack-sheet__inner container detail-hero">
+            <a class="back-link" href="/events/">&larr; All events</a>
+            <div class="badge-row">
+              <span class="badge badge--cobalt" data-event-series hidden></span>
+              <span class="badge" data-event-status hidden></span>
+            </div>
+            <h1 class="page-title" data-event-title></h1>
+            <dl class="detail-meta" data-event-meta></dl>
+            <div class="ihb-row" style="margin-top:20px" data-event-registration></div>
+          </div>
+          <div class="stack-sheet__veil" aria-hidden="true"></div>
+        </section>
+
+        <section class="stack-sheet stack-sheet--overlap" style="z-index:20;background:var(--sheet-events)">
+          <div class="stack-sheet__inner container section-pad">
+            <div class="detail-layout">
+              <div class="detail-stack">
+                <div class="prose" data-event-summary></div>
+
+                <div data-event-sessions-section hidden>
+                  <h2 class="detail-heading">Sessions</h2>
+                  <ol class="session-list" data-event-sessions></ol>
+                </div>
+              </div>
+
+              <aside class="detail-aside" aria-label="Event details and links">
+                <div data-event-poster hidden></div>
+
+                <div class="aside-card">
+                  <h2 class="aside-card__title">Series &amp; edition</h2>
+                  <p class="aside-card__value">
+                    Events run by the Maths Club are grouped by series and edition year.
+                    Browse the full archive for other editions.
+                  </p>
+                  <a class="ihb ihb--tonal ihb--sm" href="/events/">
+                    <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Browse all events</span></span>
+                    <span class="ihb__hover" aria-hidden="true">Browse all events →</span>
+                  </a>
+                </div>
+
+                <div class="aside-card">
+                  <h2 class="aside-card__title">Talks archive</h2>
+                  <p class="aside-card__value">
+                    Looking for recorded lectures or abstracts? The talks archive holds
+                    student, invited and P&oacute;lya Collective sessions.
+                  </p>
+                  <a class="ihb ihb--tonal ihb--sm" href="/talks/">
+                    <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Browse talks</span></span>
+                    <span class="ihb__hover" aria-hidden="true">Browse talks →</span>
+                  </a>
+                </div>
+              </aside>
+            </div>
+          </div>
+          <div class="stack-sheet__veil" aria-hidden="true"></div>
+        </section>
+      </div>
+
+      <div class="stack-sheet stack-sheet--overlap" style="z-index:30;background:var(--sheet-footer)">
+        <div id="site-footer" class="stack-sheet__inner"></div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/event-detail.js"></script>
+  </body>
 </html>

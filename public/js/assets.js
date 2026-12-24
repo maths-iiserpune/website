@@ -4,7 +4,7 @@
  *  - Monogram avatars for team members without photos
  *  - URL resolution for the (provider, ref) storage contract
  *
- * Palette matches public/css/tokens.css (cool editorial paper, light only).
+ * Palette matches public/css/m3/tokens.css (Mint-Teal system, light/dark).
  */
 
 const PALETTE = {

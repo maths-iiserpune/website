@@ -1,90 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mathzine — Maths Club IISER Pune</title>
-  <meta name="description" content="Mathzine is the magazine of the Maths Club, IISER Pune. Browse every issue and download it as a PDF.">
-  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <script type="module" src="/js/nav.js"></script>
-  <script type="module" src="/js/pages/mathzine.js"></script>
-</head>
-<body>
-  <div data-site-header></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mathzine · Maths Club IISER Pune</title>
+    <meta name="description" content="Annual student mathematics magazine archive from IISER Pune Maths Club." />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/m3/tokens.css" />
+    <link rel="stylesheet" href="/css/m3/base.css" />
+    <link rel="stylesheet" href="/css/m3/components.css" />
+    <link rel="stylesheet" href="/css/m3/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="site-header"></div>
 
-  <main id="main-content" class="site-main">
-    <section class="page-header">
-      <div class="container container--narrow">
-        <p class="meta">Magazine</p>
-        <h1 class="page-header__title">Mathzine</h1>
-        <p class="page-header__lead">
-          Mathzine is the club&rsquo;s magazine, written and edited by IISER Pune
-          students. Issues are published as downloadable PDFs and archive
-          expository articles, puzzles, contest write-ups and interviews.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="mathzine-issues-heading">
-      <div class="container container--narrow">
-        <div class="section-head">
-          <h2 class="section-head__title" id="mathzine-issues-heading">Issues</h2>
-          <span class="meta">Newest first</span>
-        </div>
-
-        <div class="stack">
-          <div class="file-list" data-mathzine-loading aria-hidden="true">
-            <div class="file-row">
-              <div class="file-row__main">
-                <span class="skeleton skeleton--text skeleton--title"></span>
-                <span class="skeleton skeleton--text skeleton--line-short"></span>
-              </div>
-              <span class="skeleton skeleton--text skeleton--line-short"></span>
-            </div>
-            <div class="file-row">
-              <div class="file-row__main">
-                <span class="skeleton skeleton--text skeleton--title"></span>
-                <span class="skeleton skeleton--text skeleton--line-short"></span>
-              </div>
-              <span class="skeleton skeleton--text skeleton--line-short"></span>
-            </div>
-            <div class="file-row">
-              <div class="file-row__main">
-                <span class="skeleton skeleton--text skeleton--title"></span>
-                <span class="skeleton skeleton--text skeleton--line-short"></span>
-              </div>
-              <span class="skeleton skeleton--text skeleton--line-short"></span>
-            </div>
-          </div>
-
-          <ul class="file-list" data-mathzine-list></ul>
-
-          <div class="empty-state" data-mathzine-empty hidden>
-            <h2 class="empty-state__title">No issues published yet</h2>
-            <p class="empty-state__text">
-              Mathzine issues will be listed here as PDF downloads once they are added to
-              the archive.
-            </p>
-          </div>
-
-          <div class="error-panel" data-mathzine-error hidden>
-            <p class="error-panel__title">We couldn&rsquo;t load the Mathzine issues</p>
-            <p data-mathzine-error-message></p>
-            <div class="cluster">
-              <a class="btn btn--secondary btn--sm" href="/mathzine/">Reload issues</a>
-            </div>
+    <main class="main-shell" id="main-content">
+      <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
+        <div class="stack-sheet__inner container" style="padding-block:44px 56px">
+          <a href="/" style="display:inline-flex;font-size:13.5px;color:var(--m3-ink-subtle);margin-bottom:20px">← Home</a>
+          <div class="surface-aqua" style="border-radius:32px;padding:44px;box-shadow:var(--m3-shadow-soft)">
+            <p style="font-size:13px;font-weight:600;color:var(--m3-on-primary-container);margin-bottom:12px">Annual Student Publication</p>
+            <h1 class="page-title">Mathzine</h1>
+            <p class="section-sub">Essays, visual proofs, original puzzles, and mathematical storytelling archived newest-first.</p>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
 
-  <div data-site-footer></div>
-</body>
+      <section class="stack-sheet stack-sheet--overlap" style="z-index:20;background:var(--sheet-talks)">
+        <div class="stack-sheet__inner container section-pad">
+          <h2 class="section-title" style="margin-bottom:28px">Published Issues</h2>
+          <div id="issues-grid" class="three-col-grid"></div>
+        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
+
+      <div class="stack-sheet stack-sheet--overlap" style="z-index:30;background:var(--sheet-footer)">
+        <div id="site-footer" class="stack-sheet__inner"></div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/mathzine.js"></script>
+  </body>
 </html>
