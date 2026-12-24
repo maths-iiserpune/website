@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — Maths Club IISER Pune</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/pages/admin.js"></script>
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container admin-header__inner">
+      <a class="brand" href="/" aria-label="Maths Club, IISER Pune — home">
+        <svg class="brand__crest" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="28" stroke="#1D4E89" stroke-width="2.5"/>
+          <path d="M20 24.5h24" stroke="#0F1B2D" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M26.5 24.5c0 8.5-1.2 13.8-3.2 17.5" stroke="#0F1B2D" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M38 24.5v13.2c0 2.6 1.5 3.8 4.3 3.3" stroke="#0F1B2D" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="51.8" cy="12.2" r="3.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2"/>
+        </svg>
+        <span class="brand__name">Maths Club</span>
+      </a>
+      <span class="badge badge--neutral">Admin</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <!-- ====================================================================
+         1. Sign-in view (visible initially; admin.js hides it after auth)
+         ==================================================================== -->
+    <section class="admin-login" id="login-view" aria-labelledby="login-title">
+      <div class="container">
+        <div class="card card--padded admin-login__card">
+          <h1 class="admin-login__title" id="login-title">Admin sign in</h1>
+          <p class="admin-login__lead">Enter the club admin password to manage site content.</p>
+
+          <form class="admin-login__form" id="login-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="login-password">Password</label>
+              <input class="input" id="login-password" type="password" name="password" autocomplete="current-password" required maxlength="1024" aria-describedby="login-error">
+              <p class="field__error" id="login-error" role="alert" hidden></p>
+            </div>
+            <button class="btn btn--primary btn--block" id="login-submit" type="submit">Sign in</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         2. Admin workspace (hidden until authenticated; admin.js toggles)
+         Tabs convention (mirrors about.js team-year tabs):
+           button.tab[role=tab][data-tab=x][aria-selected] + aria-controls
+           section.tab-panel[role=tabpanel][data-panel=x][hidden]
+         ==================================================================== -->
+    <div class="admin-workspace" id="workspace-view" hidden>
+      <div class="container">
+        <div class="admin-workspace__head">
+          <h1 class="admin-workspace__title">Dashboard</h1>
+          <button class="btn btn--secondary" id="logout-btn" type="button">Log out</button>
+        </div>
+
+        <div class="tabs admin-tabs" id="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button class="tab" id="tab-events" type="button" role="tab" aria-selected="true" aria-controls="panel-events" data-tab="events">Events</button>
+          <button class="tab" id="tab-talks" type="button" role="tab" aria-selected="false" aria-controls="panel-talks" data-tab="talks" tabindex="-1">Talks</button>
+          <button class="tab" id="tab-publications" type="button" role="tab" aria-selected="false" aria-controls="panel-publications" data-tab="publications" tabindex="-1">Publications</button>
+          <button class="tab" id="tab-team" type="button" role="tab" aria-selected="false" aria-controls="panel-team" data-tab="team" tabindex="-1">Team</button>
+          <button class="tab" id="tab-announcements" type="button" role="tab" aria-selected="false" aria-controls="panel-announcements" data-tab="announcements" tabindex="-1">Announcements</button>
+          <button class="tab" id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="panel-settings" data-tab="settings" tabindex="-1">Settings</button>
+        </div>
+
+        <!-- Events ------------------------------------------------------- -->
+        <section class="tab-panel admin-panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" data-panel="events">
+          <div class="admin-panel__head">
+            <h2 class="admin-panel__title">Events</h2>
+            <button class="btn btn--primary btn--sm" id="events-new" type="button">New event</button>
+          </div>
+          <p class="admin-panel__hint">Events with their sessions nested underneath. Drafts stay off the public pages and search.</p>
+          <p class="admin-status" id="events-status" role="status" aria-live="polite"></p>
+          <div class="admin-list" id="events-list">
+            <p class="admin-hint" data-list-placeholder>Loading events…</p>
+          </div>
+
+          <form class="admin-form" id="event-form" data-admin-form="events" novalidate hidden>
+            <h3 class="admin-form__title" data-form-title>New event</h3>
+            <div class="admin-form__fields" data-form-fields></div>
+            <p class="field__error admin-form__error" data-form-error role="alert" hidden></p>
+            <div class="admin-form__actions">
+              <button class="btn btn--primary" type="submit" data-form-submit>Save event</button>
+              <button class="btn btn--secondary" type="button" data-form-cancel>Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Talks -------------------------------------------------------- -->
+        <section class="tab-panel admin-panel" id="panel-talks" role="tabpanel" aria-labelledby="tab-talks" data-panel="talks" hidden>
+          <div class="admin-panel__head">
+            <h2 class="admin-panel__title">Talks</h2>
+            <button class="btn btn--primary btn--sm" id="talks-new" type="button">New talk</button>
+          </div>
+          <p class="admin-panel__hint">Talk details, abstract, recording and slide links. Drafts stay off the public pages and search.</p>
+          <p class="admin-status" id="talks-status" role="status" aria-live="polite"></p>
+          <div class="admin-list" id="talks-list">
+            <p class="admin-hint" data-list-placeholder>Loading talks…</p>
+          </div>
+
+          <form class="admin-form" id="talk-form" data-admin-form="talks" novalidate hidden>
+            <h3 class="admin-form__title" data-form-title>New talk</h3>
+            <div class="admin-form__fields" data-form-fields></div>
+            <p class="field__error admin-form__error" data-form-error role="alert" hidden></p>
+            <div class="admin-form__actions">
+              <button class="btn btn--primary" type="submit" data-form-submit>Save talk</button>
+              <button class="btn btn--secondary" type="button" data-form-cancel>Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Publications ------------------------------------------------- -->
+        <section class="tab-panel admin-panel" id="panel-publications" role="tabpanel" aria-labelledby="tab-publications" data-panel="publications" hidden>
+          <div class="admin-panel__head">
+            <h2 class="admin-panel__title">Publications</h2>
+            <button class="btn btn--primary btn--sm" id="publications-new" type="button">New publication</button>
+          </div>
+          <p class="admin-panel__hint">Axiomathica and Mathzine PDFs, grouped by collection, year and kind.</p>
+          <p class="admin-status" id="publications-status" role="status" aria-live="polite"></p>
+          <div class="admin-list" id="publications-list">
+            <p class="admin-hint" data-list-placeholder>Loading publications…</p>
+          </div>
+
+          <form class="admin-form" id="publication-form" data-admin-form="publications" novalidate hidden>
+            <h3 class="admin-form__title" data-form-title>New publication</h3>
+            <div class="admin-form__fields" data-form-fields></div>
+            <p class="field__error admin-form__error" data-form-error role="alert" hidden></p>
+            <div class="admin-form__actions">
+              <button class="btn btn--primary" type="submit" data-form-submit>Save publication</button>
+              <button class="btn btn--secondary" type="button" data-form-cancel>Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Team --------------------------------------------------------- -->
+        <section class="tab-panel admin-panel" id="panel-team" role="tabpanel" aria-labelledby="tab-team" data-panel="team" hidden>
+          <div class="admin-panel__head">
+            <h2 class="admin-panel__title">Team</h2>
+            <button class="btn btn--primary btn--sm" id="team-new" type="button">New team member</button>
+          </div>
+          <p class="admin-panel__hint">Roster members by academic year. The About page opens on the current-year roster.</p>
+          <p class="admin-status" id="team-status" role="status" aria-live="polite"></p>
+          <div class="admin-list" id="team-list">
+            <p class="admin-hint" data-list-placeholder>Loading team members…</p>
+          </div>
+
+          <form class="admin-form" id="team-form" data-admin-form="team" novalidate hidden>
+            <h3 class="admin-form__title" data-form-title>New team member</h3>
+            <div class="admin-form__fields" data-form-fields></div>
+            <p class="field__error admin-form__error" data-form-error role="alert" hidden></p>
+            <div class="admin-form__actions">
+              <button class="btn btn--primary" type="submit" data-form-submit>Save member</button>
+              <button class="btn btn--secondary" type="button" data-form-cancel>Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Announcements ------------------------------------------------ -->
+        <section class="tab-panel admin-panel" id="panel-announcements" role="tabpanel" aria-labelledby="tab-announcements" data-panel="announcements" hidden>
+          <div class="admin-panel__head">
+            <h2 class="admin-panel__title">Announcements</h2>
+            <button class="btn btn--primary btn--sm" id="announcements-new" type="button">New announcement</button>
+          </div>
+          <p class="admin-panel__hint">Homepage notices. Pinned items show first; each notice hides itself after its expiry date.</p>
+          <p class="admin-status" id="announcements-status" role="status" aria-live="polite"></p>
+          <div class="admin-list" id="announcements-list">
+            <p class="admin-hint" data-list-placeholder>Loading announcements…</p>
+          </div>
+
+          <form class="admin-form" id="announcement-form" data-admin-form="announcements" novalidate hidden>
+            <h3 class="admin-form__title" data-form-title>New announcement</h3>
+            <div class="admin-form__fields" data-form-fields></div>
+            <p class="field__error admin-form__error" data-form-error role="alert" hidden></p>
+            <div class="admin-form__actions">
+              <button class="btn btn--primary" type="submit" data-form-submit>Save announcement</button>
+              <button class="btn btn--secondary" type="button" data-form-cancel>Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Settings ----------------------------------------------------- -->
+        <section class="tab-panel admin-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-panel="settings" hidden>
+          <div class="admin-panel__head">
+            <h2 class="admin-panel__title">Settings</h2>
+          </div>
+          <p class="admin-panel__hint">Key/value pairs from <code>site_settings</code>. The Axiomathica registration CTA shows only while <code>axiomathica_registration_open</code> is <code>1</code>.</p>
+          <p class="admin-status" id="settings-status" role="status" aria-live="polite"></p>
+
+          <form class="admin-form" id="settings-form" data-admin-form="settings" novalidate>
+            <div class="admin-form__fields" id="settings-fields" data-form-fields></div>
+            <p class="field__error admin-form__error" id="settings-error" data-form-error role="alert" hidden></p>
+            <div class="admin-form__actions">
+              <button class="btn btn--primary" id="settings-submit" type="submit" data-form-submit>Save settings</button>
+            </div>
+          </form>
+
+          <div class="aside-card admin-tools">
+            <h2 class="aside-card__title">Search index</h2>
+            <p class="aside-card__value">Rebuilds the search index from published events, talks, publications and team members. Drafts stay out; announcements are never indexed.</p>
+            <button class="btn btn--secondary" id="search-index-btn" type="button">Rebuild search index</button>
+            <p class="admin-status" id="search-index-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             3. Collapsible Annual Handover & Update Checklist
+             ================================================================ -->
+        <details class="admin-checklist" id="handover-checklist">
+          <summary class="admin-checklist__summary">Annual Handover &amp; Update Checklist</summary>
+          <div class="admin-checklist__body">
+            <ul class="admin-checklist__list">
+              <li>
+                <strong>Confirm environment values.</strong> <code>ADMIN_PASSWORD</code> is set as a
+                Cloudflare secret (sign-in answers 503 while it is missing or empty), and
+                <code>SITE_URL</code> in <code>wrangler.jsonc</code> matches the live origin.
+              </li>
+              <li>
+                <strong>Move the academic year forward.</strong> In Settings, update
+                <code>current_academic_year</code> (for example <code>2025-26</code>).
+              </li>
+              <li>
+                <strong>Hand over the team roster.</strong> In Team, add the incoming members with the
+                new <code>academic_year</code> and tick <code>is_current_year</code> for the current
+                roster only; clear it on last year's members. Past rosters stay available as year tabs
+                on <code>/about/</code>.
+              </li>
+              <li>
+                <strong>Review Axiomathica registration.</strong> In Settings check
+                <code>axiomathica_registration_open</code> (<code>1</code> shows the CTA,
+                <code>0</code> hides it), <code>axiomathica_registration_url</code>,
+                <code>axiomathica_registration_label</code>, <code>axiomathica_year</code>,
+                <code>axiomathica_exam_date</code>, <code>axiomathica_exam_venue</code> and
+                <code>axiomathica_fee</code>; replace the form URL with the current year's form before
+                opening. Add the year's question paper, solutions and sample paper in Publications
+                (collection <code>axiomathica</code>).
+              </li>
+              <li>
+                <strong>Add the year's content.</strong> New editions under Events (with their
+                sessions), Talks, Mathzine issues under Publications (collection
+                <code>mathzine</code>), and Announcements. Leave events and talks as drafts until
+                dates are confirmed. Announcements appear from <code>published_at</code> until
+                <code>expires_at</code>; drafts are excluded from public pages and search.
+              </li>
+              <li>
+                <strong>Check contact routes and links.</strong> In Settings review
+                <code>site_name</code>, <code>contact_email</code>, <code>alumni_contact_email</code>,
+                <code>alumni_page_url</code>, <code>instagram_handle</code>,
+                <code>social_instagram</code>, <code>social_youtube</code> and
+                <code>social_discord</code>.
+              </li>
+              <li>
+                <strong>Rebuild the search index.</strong> In Settings press
+                <em>Rebuild search index</em> after bulk edits, seed imports or content changes made
+                outside the admin. Saves inside the admin refresh the affected entries, and static
+                page entries are preserved.
+              </li>
+              <li>
+                <strong>Smoke-check and sign out.</strong> After the update, open the public home,
+                Events, Talks, Mathzine, About, Axiomathica and Search pages, confirm the new year's
+                entries appear and drafts do not, then select <em>Log out</em>.
+                (Sessions last 12 hours; sign-in allows 5 failed attempts per 15 minutes per IP.)
+              </li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Events — Maths Club IISER Pune</title>
+  <meta name="description" content="Events run by the Maths Club, IISER Pune: Pi-Week and π-Day, the May 12 Initiative, the Integration Bee and the Sudoku Contest. Filter by series and year.">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/pages/events.js"></script>
+</head>
+<body>
+  <div data-site-header></div>
+
+  <main id="main-content" class="site-main">
+    <section class="page-header">
+      <div class="container">
+        <h1 class="page-header__title">Events</h1>
+        <p class="page-header__lead">
+          Contests, celebrations and problem-solving days run by the club: Pi-Week and
+          &pi;-Day, the May 12 Initiative, the Integration Bee and the Sudoku Contest.
+          Filter by series or year to find a past edition.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Events archive">
+      <div class="container">
+        <div class="filter-bar" data-events-filters>
+          <div class="filter-bar__group">
+            <label class="filter-bar__label" for="events-series">Series</label>
+            <select class="select" id="events-series" data-events-series>
+              <option value="">All series</option>
+              <option value="pi-week">Pi-Week / &pi;-Day</option>
+              <option value="may-12-initiative">May 12 Initiative</option>
+              <option value="integration-bee">Integration Bee</option>
+              <option value="sudoku">Sudoku Contest</option>
+            </select>
+          </div>
+          <div class="filter-bar__group">
+            <label class="filter-bar__label" for="events-year">Year</label>
+            <select class="select" id="events-year" data-events-year>
+              <option value="">All years</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm filter-bar__reset" data-events-reset>Reset filters</button>
+        </div>
+
+        <p class="filter-summary" data-events-summary aria-live="polite"></p>
+
+        <div class="stack">
+          <div class="grid grid--3" data-events-loading aria-hidden="true">
+            <div class="skeleton-card">
+              <div class="skeleton skeleton--media"></div>
+              <div class="skeleton-card__body">
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+                <span class="skeleton skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-long"></span>
+              </div>
+            </div>
+            <div class="skeleton-card">
+              <div class="skeleton skeleton--media"></div>
+              <div class="skeleton-card__body">
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+                <span class="skeleton skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-long"></span>
+              </div>
+            </div>
+            <div class="skeleton-card">
+              <div class="skeleton skeleton--media"></div>
+              <div class="skeleton-card__body">
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+                <span class="skeleton skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-long"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid--3" data-events-grid></div>
+
+          <div class="empty-state" data-events-empty hidden>
+            <h2 class="empty-state__title">No events match these filters</h2>
+            <p class="empty-state__text">
+              Try a different series or year, or clear the filters to see the full list.
+            </p>
+            <div class="empty-state__actions">
+              <a class="btn btn--secondary btn--sm" href="/events/">Reset filters</a>
+            </div>
+          </div>
+
+          <div class="error-panel" data-events-error hidden>
+            <p class="error-panel__title">We couldn&rsquo;t load the events</p>
+            <p data-events-error-message></p>
+            <div class="cluster">
+              <a class="btn btn--secondary btn--sm" href="/events/">Reload events</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+</body>
+</html>

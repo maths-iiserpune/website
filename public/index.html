@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home — Maths Club IISER Pune</title>
+  <meta name="description" content="The student mathematics club of IISER Pune: problem-solving contests, student and invited talks, the Axiomathica olympiad and the Mathzine magazine.">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/pages/home.js"></script>
+</head>
+<body>
+  <div data-site-header></div>
+
+  <main id="main-content" class="site-main">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero__inner">
+          <p class="meta">Maths Club &middot; IISER Pune</p>
+          <h1 class="hero__title" id="hero-heading">Problem-solving, talks and contests, run by students at IISER Pune</h1>
+          <p class="hero__lead">
+            We are the student mathematics club of IISER Pune. Through the year we run
+            problem-solving contests, student and invited talks, the Axiomathica olympiad
+            and the club magazine Mathzine.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="/events/">Browse events</a>
+            <a class="btn btn--secondary" href="/talks/">Explore talks</a>
+            <a class="btn btn--ghost" href="/about/">About the club</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" data-home-announcements-section aria-labelledby="home-announcements-heading" hidden>
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title" id="home-announcements-heading">Announcements</h2>
+        </div>
+        <div class="grid grid--2" data-home-announcements></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="home-upcoming-heading">
+      <div class="container">
+        <div class="error-panel" data-home-error hidden></div>
+        <div class="section-head">
+          <h2 class="section-head__title" id="home-upcoming-heading">Upcoming events</h2>
+          <a class="link-arrow section-head__link" href="/events/">All events</a>
+        </div>
+        <div class="grid grid--3" data-home-events-upcoming></div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="home-recent-events-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title" id="home-recent-events-heading">Recent events</h2>
+          <a class="link-arrow section-head__link" href="/events/">All events</a>
+        </div>
+        <div class="grid grid--3" data-home-events-recent></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="home-talks-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title" id="home-talks-heading">Recent talks</h2>
+          <a class="link-arrow section-head__link" href="/talks/">All talks</a>
+        </div>
+        <div class="grid grid--3" data-home-talks></div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="home-axiomathica-heading">
+      <div class="container">
+        <div class="grid grid--2">
+          <div>
+            <h2 id="home-axiomathica-heading">Axiomathica</h2>
+            <p class="lead">
+              Axiomathica is the club&rsquo;s inter-college mathematics contest for
+              undergraduate students, built around careful reasoning and written
+              problem-solving.
+            </p>
+          </div>
+          <div data-home-axiomathica>
+            <div class="card card--padded">
+              <h3 class="card__title card__title--sm">Contest, rules and papers</h3>
+              <p class="card__text card__text--full">
+                Read about the format and syllabus, and download previous question papers
+                with solutions.
+              </p>
+              <div class="card__actions">
+                <a class="btn btn--primary" href="/axiomathica/">Learn about Axiomathica</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-labelledby="home-explore-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title" id="home-explore-heading">Explore</h2>
+        </div>
+        <div class="grid grid--3">
+          <article class="card card--padded">
+            <h3 class="card__title card__title--sm"><a href="/axiomathica/">Axiomathica</a></h3>
+            <p class="card__text card__text--full">Rules, syllabus and previous question papers from the contest.</p>
+          </article>
+          <article class="card card--padded">
+            <h3 class="card__title card__title--sm"><a href="/mathzine/">Mathzine</a></h3>
+            <p class="card__text card__text--full">Every issue of the club magazine, available as a downloadable PDF.</p>
+          </article>
+          <article class="card card--padded">
+            <h3 class="card__title card__title--sm"><a href="/search/">Search the archive</a></h3>
+            <p class="card__text card__text--full">Find events, talks, papers and pages across the club archive.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Local-only planning/agent config and the archived legacy site mirror
+.zed/
+.opencode/
+.agent/
+.agents/
+opencode.jsonc
+AGENTS.md
+SPEC.md
+.worktrees/
+.unslop-ui/
+gsite/
+skills-lock.json

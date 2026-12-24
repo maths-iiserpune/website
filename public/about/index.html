@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About the club — Maths Club IISER Pune</title>
+  <meta name="description" content="About the Maths Club, IISER Pune: who we are, what we run, the team behind each academic year, and how to contact us.">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/pages/about.js"></script>
+</head>
+<body>
+  <div data-site-header></div>
+
+  <main id="main-content" class="site-main">
+    <section class="page-header">
+      <div class="container">
+        <p class="meta">Club</p>
+        <h1 class="page-header__title">About the club</h1>
+        <p class="page-header__lead">
+          The Maths Club is the student mathematics club of IISER Pune. We are a
+          volunteer-run group that builds spaces for students to do mathematics together:
+          problem-solving contests, talks, a magazine and a peer discussion collective.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="about-overview-heading">
+      <div class="container">
+        <h2 class="sr-only" id="about-overview-heading">Overview</h2>
+        <div class="grid grid--2">
+          <div class="prose">
+            <h3>Who we are</h3>
+            <p>
+              We are undergraduate and postgraduate students at IISER Pune who enjoy
+              mathematics beyond the curriculum. The club is open to anyone at the
+              institute curious about problems, proofs and ideas &mdash; there is no
+              selection or membership fee to take part in what we run.
+            </p>
+            <h3>What we do</h3>
+            <p>
+              Through the academic year we organise events, host a regular talks
+              programme, run the Axiomathica contest, publish Mathzine and support the
+              P&oacute;lya Collective, a peer forum for non-curricular mathematics.
+            </p>
+          </div>
+
+          <div class="stack">
+            <div class="card card--padded">
+              <h3 class="card__title card__title--sm">Talks</h3>
+              <p class="card__text card__text--full">
+                Six talk series &mdash; Student Talks, Let&rsquo;s Talk Math, the MS Talk
+                Series, &pi;-Day Talks, Professor Talks and P&oacute;lya Collective Talks
+                &mdash; with abstracts and recordings in the archive.
+              </p>
+              <div class="card__actions">
+                <a class="link-arrow" href="/talks/">Browse talks</a>
+              </div>
+            </div>
+
+            <div class="card card--padded">
+              <h3 class="card__title card__title--sm">Events</h3>
+              <p class="card__text card__text--full">
+                Pi-Week and &pi;-Day, the May 12 Initiative, the Integration Bee and the
+                Sudoku Contest, with sessions and write-ups from past editions.
+              </p>
+              <div class="card__actions">
+                <a class="link-arrow" href="/events/">Browse events</a>
+              </div>
+            </div>
+
+            <div class="card card--padded">
+              <h3 class="card__title card__title--sm">Axiomathica &amp; Mathzine</h3>
+              <p class="card__text card__text--full">
+                Axiomathica is our inter-college problem-solving contest, and Mathzine is
+                the club magazine. Both are archived here as downloadable PDFs.
+              </p>
+              <div class="card__actions">
+                <a class="link-arrow" href="/axiomathica/">Axiomathica</a>
+                <a class="link-arrow" href="/mathzine/">Mathzine</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="about-team-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title" id="about-team-heading">Team</h2>
+          <span class="meta">By academic year</span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Academic year" data-team-years>
+          <button type="button" class="tab" role="tab" id="team-tab-2024-25" aria-selected="true" aria-controls="team-panel" data-year="2024-25">2024-25</button>
+          <button type="button" class="tab" role="tab" id="team-tab-2023-24" aria-selected="false" aria-controls="team-panel" data-year="2023-24">2023-24</button>
+          <button type="button" class="tab" role="tab" id="team-tab-2022-23" aria-selected="false" aria-controls="team-panel" data-year="2022-23">2022-23</button>
+        </div>
+
+        <div class="tab-panel" id="team-panel" role="tabpanel" aria-labelledby="team-tab-2024-25">
+          <h3 class="tab-panel__title" data-team-year-label>2024-25 Team</h3>
+
+          <div class="grid grid--auto" data-team-loading aria-hidden="true">
+            <div class="skeleton-card">
+              <div class="skeleton-card__body">
+                <span class="skeleton skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+              </div>
+            </div>
+            <div class="skeleton-card">
+              <div class="skeleton-card__body">
+                <span class="skeleton skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+              </div>
+            </div>
+            <div class="skeleton-card">
+              <div class="skeleton-card__body">
+                <span class="skeleton skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+              </div>
+            </div>
+            <div class="skeleton-card">
+              <div class="skeleton-card__body">
+                <span class="skeleton skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid--auto" data-team-list></div>
+
+          <div class="empty-state" data-team-empty hidden>
+            <h3 class="empty-state__title">No roster for this year yet</h3>
+            <p class="empty-state__text">
+              Team details for this academic year have not been added to the archive.
+              Try another year from the tabs above.
+            </p>
+          </div>
+
+          <div class="error-panel" data-team-error hidden>
+            <p class="error-panel__title">We couldn&rsquo;t load the team roster</p>
+            <p data-team-error-message></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="about-contact-heading">
+      <div class="container">
+        <div class="with-sidebar">
+          <div class="prose">
+            <h2 id="about-contact-heading">Contact</h2>
+            <p>
+              For general queries, collaborations or to invite the club to an event, write
+              to the club email. Alumni and organisers of past editions can reach the
+              coordinator address.
+            </p>
+            <ul>
+              <li>Club: <a href="mailto:maths@sac.iiserpune.ac.in">maths@sac.iiserpune.ac.in</a></li>
+              <li>Alumni &amp; coordinators: <a href="mailto:maths.coordinator@sac.iiserpune.ac.in">maths.coordinator@sac.iiserpune.ac.in</a></li>
+            </ul>
+          </div>
+
+          <aside class="with-sidebar__aside" aria-label="Address">
+            <div class="aside-card">
+              <h2 class="aside-card__title">Address</h2>
+              <address class="aside-card__value">
+                Maths Club<br>
+                Students&rsquo; Activity Centre<br>
+                IISER Pune<br>
+                Dr. Homi Bhabha Road<br>
+                Pashan, Pune 411008
+              </address>
+            </div>
+
+            <div class="aside-card">
+              <h2 class="aside-card__title">Archive</h2>
+              <p class="aside-card__value">Find past events, talks, papers and team rosters in one search.</p>
+              <a class="btn btn--secondary btn--sm" href="/search/">Search the archive</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+</body>
+</html>

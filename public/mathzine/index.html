@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathzine — Maths Club IISER Pune</title>
+  <meta name="description" content="Mathzine is the magazine of the Maths Club, IISER Pune. Browse every issue and download it as a PDF.">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/pages/mathzine.js"></script>
+</head>
+<body>
+  <div data-site-header></div>
+
+  <main id="main-content" class="site-main">
+    <section class="page-header">
+      <div class="container container--narrow">
+        <p class="meta">Magazine</p>
+        <h1 class="page-header__title">Mathzine</h1>
+        <p class="page-header__lead">
+          Mathzine is the club&rsquo;s magazine, written and edited by IISER Pune
+          students. Issues are published as downloadable PDFs and archive
+          expository articles, puzzles, contest write-ups and interviews.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="mathzine-issues-heading">
+      <div class="container container--narrow">
+        <div class="section-head">
+          <h2 class="section-head__title" id="mathzine-issues-heading">Issues</h2>
+          <span class="meta">Newest first</span>
+        </div>
+
+        <div class="stack">
+          <div class="file-list" data-mathzine-loading aria-hidden="true">
+            <div class="file-row">
+              <div class="file-row__main">
+                <span class="skeleton skeleton--text skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+              </div>
+              <span class="skeleton skeleton--text skeleton--line-short"></span>
+            </div>
+            <div class="file-row">
+              <div class="file-row__main">
+                <span class="skeleton skeleton--text skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+              </div>
+              <span class="skeleton skeleton--text skeleton--line-short"></span>
+            </div>
+            <div class="file-row">
+              <div class="file-row__main">
+                <span class="skeleton skeleton--text skeleton--title"></span>
+                <span class="skeleton skeleton--text skeleton--line-short"></span>
+              </div>
+              <span class="skeleton skeleton--text skeleton--line-short"></span>
+            </div>
+          </div>
+
+          <ul class="file-list" data-mathzine-list></ul>
+
+          <div class="empty-state" data-mathzine-empty hidden>
+            <h2 class="empty-state__title">No issues published yet</h2>
+            <p class="empty-state__text">
+              Mathzine issues will be listed here as PDF downloads once they are added to
+              the archive.
+            </p>
+          </div>
+
+          <div class="error-panel" data-mathzine-error hidden>
+            <p class="error-panel__title">We couldn&rsquo;t load the Mathzine issues</p>
+            <p data-mathzine-error-message></p>
+            <div class="cluster">
+              <a class="btn btn--secondary btn--sm" href="/mathzine/">Reload issues</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+</body>
+</html>

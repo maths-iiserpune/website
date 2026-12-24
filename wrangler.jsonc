@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "math-iiserpune",
+  "account_id": "6481e050757ff7d4b678255ec90ff1df",
+  "compatibility_date": "2026-10-18",
+  "pages_build_output_dir": "public",
+  "vars": {
+    "SITE_URL": "https://math-iiserpune.pages.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "math-iiserpune-db",
+      "database_id": "dbd7fdf5-5e44-4927-8f20-ca5797437d0d",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

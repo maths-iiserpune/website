@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Axiomathica — Maths Club IISER Pune</title>
+  <meta name="description" content="Axiomathica is the inter-college mathematics contest organised by the Maths Club, IISER Pune. Read the format, rules and syllabus, and download previous question papers and solutions.">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/pages/axiomathica.js"></script>
+</head>
+<body>
+  <div data-site-header></div>
+
+  <main id="main-content" class="site-main">
+    <section class="page-header">
+      <div class="container">
+        <p class="meta">Contest</p>
+        <h1 class="page-header__title">Axiomathica</h1>
+        <p class="page-header__lead">
+          Axiomathica is an inter-college mathematics contest organised by the Maths Club,
+          IISER Pune. It is an individual written problem-solving contest for
+          undergraduate students, judged on reasoning rather than answers alone.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="with-sidebar">
+          <div class="stack">
+            <div class="prose" id="about">
+              <h2>About the contest</h2>
+              <p>
+                Axiomathica is designed for undergraduate students who enjoy solving
+                non-routine mathematics. Participants work individually on a written paper
+                of problems that reward clear reasoning and careful presentation, not
+                memorised formulas.
+              </p>
+              <p>
+                The contest is run by the Maths Club, IISER Pune, with problems set and
+                judged by club members and invited well-wishers. Each edition is announced
+                a few weeks in advance, and the previous papers are published here so
+                students can prepare at their own pace.
+              </p>
+            </div>
+
+            <div class="prose" id="rules">
+              <h2>Rules</h2>
+              <ul>
+                <li>Participation is individual.</li>
+                <li>
+                  Calculators and programming devices are not allowed unless the edition&rsquo;s
+                  instructions explicitly say otherwise.
+                </li>
+                <li>
+                  Standard contest integrity applies: work independently, and do not share
+                  or receive help during the contest.
+                </li>
+                <li>
+                  Answers are judged on reasoning and presentation, not on the final value
+                  alone. Show your working.
+                </li>
+              </ul>
+            </div>
+
+            <div class="prose" id="syllabus">
+              <h2>Syllabus</h2>
+              <p>
+                Problems are drawn from undergraduate mathematics. No syllabus is rigidly
+                enforced, but typical tools come from:
+              </p>
+              <ul>
+                <li>Algebra and linear algebra</li>
+                <li>Real and complex analysis</li>
+                <li>Combinatorics and number theory</li>
+                <li>Geometry and probability</li>
+                <li>General problem-solving and proof technique</li>
+              </ul>
+            </div>
+
+            <div id="papers">
+              <h2>Previous papers</h2>
+              <p class="meta">Question papers, solutions and sample papers.</p>
+
+              <div class="stack">
+                <div class="file-list" data-axiomathica-loading aria-hidden="true">
+                  <div class="file-row">
+                    <div class="file-row__main">
+                      <span class="skeleton skeleton--text skeleton--title"></span>
+                      <span class="skeleton skeleton--text skeleton--line-short"></span>
+                    </div>
+                    <span class="skeleton skeleton--text skeleton--line-short"></span>
+                  </div>
+                  <div class="file-row">
+                    <div class="file-row__main">
+                      <span class="skeleton skeleton--text skeleton--title"></span>
+                      <span class="skeleton skeleton--text skeleton--line-short"></span>
+                    </div>
+                    <span class="skeleton skeleton--text skeleton--line-short"></span>
+                  </div>
+                  <div class="file-row">
+                    <div class="file-row__main">
+                      <span class="skeleton skeleton--text skeleton--title"></span>
+                      <span class="skeleton skeleton--text skeleton--line-short"></span>
+                    </div>
+                    <span class="skeleton skeleton--text skeleton--line-short"></span>
+                  </div>
+                </div>
+
+                <ul class="file-list" data-axiomathica-papers></ul>
+
+                <div class="empty-state" data-axiomathica-empty hidden>
+                  <h3 class="empty-state__title">No papers published yet</h3>
+                  <p class="empty-state__text">
+                    Previous question papers and solutions will appear here once they are
+                    added to the archive.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="with-sidebar__aside" aria-label="Registration and links">
+            <div class="aside-card">
+              <h2 class="aside-card__title">Registration</h2>
+              <div class="stack" data-axiomathica-cta>
+                <p class="aside-card__value">
+                  Registration details for each edition are announced before the contest.
+                </p>
+                <a class="btn btn--secondary btn--sm" href="/axiomathica/#papers">See previous papers</a>
+              </div>
+            </div>
+
+            <div class="aside-card">
+              <h2 class="aside-card__title">Questions?</h2>
+              <p class="aside-card__value">
+                Contact the club for queries about eligibility, venues or papers.
+              </p>
+              <a class="btn btn--secondary btn--sm" href="/about/#contact">Contact the club</a>
+            </div>
+
+            <div class="error-panel" data-axiomathica-error hidden>
+              <p class="error-panel__title">Some contest details couldn&rsquo;t load</p>
+              <p data-axiomathica-error-message></p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+</body>
+</html>
