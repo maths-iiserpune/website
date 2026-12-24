@@ -38,7 +38,6 @@
 
 PRAGMA foreign_keys = OFF;
 
-BEGIN;
 
 -- ----------------------------------------------------------------------------
 -- Wipe seeded tables (child -> parent order)
@@ -493,7 +492,6 @@ INSERT INTO search_index (entity_type, entity_id, url, year, series, title, subt
 ('page', 'mathzine', '/mathzine', NULL, NULL, 'Mathzine', 'Maths Club magazine', 'Mathzine, the Maths Club magazine — issues from 2018, 2019 and 2023 as downloadable PDFs.'),
 ('page', 'search', '/search', NULL, NULL, 'Search', 'Search events, talks, publications, team and pages', 'Search the Maths Club archive across events, talks, publications, team members and pages.');
 
-COMMIT;
 
 PRAGMA foreign_keys = ON;
 
