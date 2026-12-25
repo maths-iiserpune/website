@@ -118,9 +118,9 @@
    ========================================================================== */
 html[data-palette="navy"] {
   --m3-bg: #F5F4F1;
-  --m3-surface-low: #ECEAE5;
-  --m3-surface: #FFFFFF;
-  --m3-surface-high: #E1DFDB;
+  --m3-surface-low: #E9E6E0;
+  --m3-surface: #ECE9E2;
+  --m3-surface-high: #DFDCD5;
   --m3-primary: #1F3850;
   --m3-primary-hover: #00305F;
   --m3-on-primary: #FFFFFF;
@@ -140,6 +140,8 @@ html[data-palette="navy"] {
   --sheet-talks: #D7E1E8;
   --sheet-publications: #EAE8E3;
   --sheet-footer: #CFD9E0;
+  --surface-accent-a: linear-gradient(140deg, #E1DFDB 0%, #D4D9DF 54%, #BBCCD6 100%);
+  --surface-accent-b: linear-gradient(145deg, #E8E6E1 0%, #CBD7DF 55%, #B5C8D4 100%);
 }
 
 html[data-palette="navy"].dark {
@@ -165,6 +167,8 @@ html[data-palette="navy"].dark {
   --sheet-talks: #172A3D;
   --sheet-publications: #122130;
   --sheet-footer: #0A131D;
+  --surface-accent-a-dark: linear-gradient(140deg, #1A2E42 0%, #152638 58%, #1F3850 100%);
+  --surface-accent-b-dark: linear-gradient(145deg, #182A3D 0%, #142333 55%, #1E354D 100%);
 }
 
 /* ==========================================================================
@@ -172,9 +176,9 @@ html[data-palette="navy"].dark {
    ========================================================================== */
 html[data-palette="cobalt"] {
   --m3-bg: #F4F8FC;
-  --m3-surface-low: #EAF1F9;
-  --m3-surface: #FFFFFF;
-  --m3-surface-high: #DCE7F5;
+  --m3-surface-low: #E6F0FC;
+  --m3-surface: #E3EEFC;
+  --m3-surface-high: #D6E6FA;
   --m3-primary: #1565C0;
   --m3-primary-hover: #0D47A1;
   --m3-on-primary: #FFFFFF;
@@ -194,6 +198,8 @@ html[data-palette="cobalt"] {
   --sheet-talks: #DCEAF8;
   --sheet-publications: #EAF2FB;
   --sheet-footer: #D4E4F7;
+  --surface-accent-a: linear-gradient(140deg, #DCEBFB 0%, #CDE2FA 54%, #B8D5F8 100%);
+  --surface-accent-b: linear-gradient(145deg, #E3EEFC 0%, #C7DFFA 55%, #B0D0F7 100%);
 }
 
 html[data-palette="cobalt"].dark {
@@ -219,4 +225,6 @@ html[data-palette="cobalt"].dark {
   --sheet-talks: #13233A;
   --sheet-publications: #0E1B2D;
   --sheet-footer: #08101B;
+  --surface-accent-a-dark: linear-gradient(140deg, #152842 0%, #112036 58%, #1A3458 100%);
+  --surface-accent-b-dark: linear-gradient(145deg, #13253E 0%, #0F1D32 55%, #183052 100%);
 }

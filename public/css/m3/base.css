@@ -171,20 +171,20 @@ h1, h2, h3 {
 }
 
 .surface-mint {
-  background: linear-gradient(140deg, #CFE5D5 0%, #B8D6B2 54%, #A6D2C8 100%);
-  color: #10201E;
+  background: var(--surface-accent-a, linear-gradient(140deg, #CFE5D5 0%, #B8D6B2 54%, #A6D2C8 100%));
+  color: var(--m3-ink);
 }
 .dark .surface-mint {
-  background: linear-gradient(140deg, #1A332E 0%, #152825 58%, #1B3734 100%);
+  background: var(--surface-accent-a-dark, linear-gradient(140deg, #1A332E 0%, #152825 58%, #1B3734 100%));
   color: var(--m3-ink);
 }
 
 .surface-aqua {
-  background: linear-gradient(145deg, #CFE5D5 0%, #A6D2C8 55%, #8FC6B7 100%);
-  color: #10201E;
+  background: var(--surface-accent-b, linear-gradient(145deg, #CFE5D5 0%, #A6D2C8 55%, #8FC6B7 100%));
+  color: var(--m3-ink);
 }
 .dark .surface-aqua {
-  background: linear-gradient(145deg, #1E3228 0%, #162B28 55%, #1A3431 100%);
+  background: var(--surface-accent-b-dark, linear-gradient(145deg, #1E3228 0%, #162B28 55%, #1A3431 100%));
   color: var(--m3-ink);
 }
 
