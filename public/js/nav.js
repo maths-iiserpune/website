@@ -14,6 +14,7 @@ import { search as searchApi } from './api.js';
 import { safeInternalPath } from './pages/shared.js';
 
 const THEME_KEY = 'maths-club-theme';
+const PALETTE_KEY = 'maths-club-palette';
 
 const LINKS = [
   { id: 'events', label: 'Events', href: '/events/' },
@@ -75,11 +76,8 @@ function mobiusSvg(className = 'club-logo__mark') {
 function logoLockupHtml() {
   return `
     <span class="club-logo">
-      ${mobiusSvg()}
-      <span class="club-logo__wordmark">
-        <span class="club-logo__title">MATHS CLUB</span>
-        <span class="club-logo__sub"><span class="club-logo__iiser">IISER</span><span class="club-logo__pune">PUNE</span></span>
-      </span>
+      <img src="/assets/logo-light.png" alt="Maths Club IISER Pune" class="club-logo__img club-logo__img--light" />
+      <img src="/assets/logo-dark.png" alt="Maths Club IISER Pune" class="club-logo__img club-logo__img--dark" />
     </span>
   `;
 }
@@ -94,10 +92,14 @@ function snippetHtml(snippet) {
 export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySections = null } = {}) {
   if (typeof document === 'undefined') return;
 
-  // Apply saved theme immediately.
+  // Apply saved theme and palette immediately.
   try {
     if (localStorage.getItem(THEME_KEY) === 'dark') {
       document.documentElement.classList.add('dark');
+    }
+    const savedPalette = localStorage.getItem(PALETTE_KEY);
+    if (savedPalette && savedPalette !== 'mint') {
+      document.documentElement.setAttribute('data-palette', savedPalette);
     }
   } catch {
     /* storage may be unavailable (private mode / sandbox) */
@@ -142,6 +144,11 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
           </nav>
 
           <div class="site-header__actions">
+            <select id="palette-select" class="palette-select" aria-label="Color theme preset" title="Switch color palette">
+              <option value="mint">Mint-Teal</option>
+              <option value="navy">Classic Navy</option>
+              <option value="cobalt">Cobalt Blue</option>
+            </select>
             <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">
               <span id="theme-icon" aria-hidden="true">${ICONS.moon}</span>
             </button>
@@ -263,6 +270,25 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
     }
     syncThemeIcon();
   });
+
+  const paletteSelect = document.getElementById('palette-select');
+  if (paletteSelect) {
+    const currentPalette = document.documentElement.getAttribute('data-palette') || 'mint';
+    paletteSelect.value = currentPalette;
+    paletteSelect.addEventListener('change', (e) => {
+      const next = e.target.value;
+      if (next === 'mint') {
+        document.documentElement.removeAttribute('data-palette');
+      } else {
+        document.documentElement.setAttribute('data-palette', next);
+      }
+      try {
+        localStorage.setItem(PALETTE_KEY, next);
+      } catch {
+        /* ignore */
+      }
+    });
+  }
 
   // Morphing chapter title.
   const chapterWrap = document.getElementById('header-chapter');

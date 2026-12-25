@@ -1490,3 +1490,38 @@ input[type='search'].input-pill::-webkit-search-cancel-button { cursor: pointer;
   justify-content: space-between;
   gap: 8px;
 }
+
+/* Original Maths Club logo lockup (light & dark variants) */
+.club-logo__img {
+  height: 36px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+.club-logo__img--dark {
+  display: none;
+}
+html.dark .club-logo__img--light {
+  display: none;
+}
+html.dark .club-logo__img--dark {
+  display: block;
+}
+
+/* Theme preset selector in header */
+.palette-select {
+  appearance: none;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--m3-divider-strong);
+  background: var(--m3-surface);
+  color: var(--m3-ink);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.palette-select:hover {
+  border-color: var(--m3-primary);
+}

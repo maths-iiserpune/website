@@ -9,7 +9,7 @@
  */
 
 import { getEvents, getHome, getTalks } from '../api.js';
-import { initShell } from '../nav.js';
+import { initShell } from '../nav.js?v=8';
 import { initStackSheets } from '../stack.js?v=3';
 import { renderRichText } from '../math.js';
 import {

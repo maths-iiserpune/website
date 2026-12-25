@@ -112,3 +112,111 @@
     --radius-frame: 22px;
   }
 }
+
+/* ==========================================================================
+   Theme Preset 2: Classic Navy & Stone (inspired by the old Google Site)
+   ========================================================================== */
+html[data-palette="navy"] {
+  --m3-bg: #F5F4F1;
+  --m3-surface-low: #ECEAE5;
+  --m3-surface: #FFFFFF;
+  --m3-surface-high: #E1DFDB;
+  --m3-primary: #1F3850;
+  --m3-primary-hover: #00305F;
+  --m3-on-primary: #FFFFFF;
+  --m3-primary-container: #BBCCD6;
+  --m3-on-primary-container: #00305F;
+  --m3-ink: #1A232D;
+  --m3-ink-muted: #3A4B5C;
+  --m3-ink-subtle: #556778;
+  --m3-divider: rgba(31, 56, 80, 0.12);
+  --m3-divider-strong: rgba(31, 56, 80, 0.22);
+  --m3-header-solid: #E1DFDB;
+  --m3-selection-bg: rgba(187, 204, 214, 0.45);
+  --tone-upcoming: #06417C;
+
+  --sheet-hero: #F5F4F1;
+  --sheet-events: #E1DFDB;
+  --sheet-talks: #D7E1E8;
+  --sheet-publications: #EAE8E3;
+  --sheet-footer: #CFD9E0;
+}
+
+html[data-palette="navy"].dark {
+  --m3-bg: #0D1824;
+  --m3-surface-low: #132333;
+  --m3-surface: #1A2E42;
+  --m3-surface-high: #223B54;
+  --m3-primary: #BBCCD6;
+  --m3-primary-hover: #D4E1E8;
+  --m3-on-primary: #0D1824;
+  --m3-primary-container: #1F3850;
+  --m3-on-primary-container: #E1DFDB;
+  --m3-ink: #F2F4F7;
+  --m3-ink-muted: #C7D3DE;
+  --m3-ink-subtle: #97AAB9;
+  --m3-divider: rgba(187, 204, 214, 0.14);
+  --m3-divider-strong: rgba(187, 204, 214, 0.24);
+  --m3-header-solid: #132333;
+  --tone-upcoming: #9BC0D9;
+
+  --sheet-hero: #0D1824;
+  --sheet-events: #132333;
+  --sheet-talks: #172A3D;
+  --sheet-publications: #122130;
+  --sheet-footer: #0A131D;
+}
+
+/* ==========================================================================
+   Theme Preset 3: Cobalt & Crisp (matched to the Möbius strip logo)
+   ========================================================================== */
+html[data-palette="cobalt"] {
+  --m3-bg: #F4F8FC;
+  --m3-surface-low: #EAF1F9;
+  --m3-surface: #FFFFFF;
+  --m3-surface-high: #DCE7F5;
+  --m3-primary: #1565C0;
+  --m3-primary-hover: #0D47A1;
+  --m3-on-primary: #FFFFFF;
+  --m3-primary-container: #D3E4FA;
+  --m3-on-primary-container: #0A2E5C;
+  --m3-ink: #0F1E33;
+  --m3-ink-muted: #344966;
+  --m3-ink-subtle: #4E6582;
+  --m3-divider: rgba(21, 101, 192, 0.12);
+  --m3-divider-strong: rgba(21, 101, 192, 0.22);
+  --m3-header-solid: #DCE7F5;
+  --m3-selection-bg: rgba(21, 101, 192, 0.2);
+  --tone-upcoming: #1565C0;
+
+  --sheet-hero: #F4F8FC;
+  --sheet-events: #E6F0FA;
+  --sheet-talks: #DCEAF8;
+  --sheet-publications: #EAF2FB;
+  --sheet-footer: #D4E4F7;
+}
+
+html[data-palette="cobalt"].dark {
+  --m3-bg: #0A1320;
+  --m3-surface-low: #101D30;
+  --m3-surface: #162740;
+  --m3-surface-high: #1E3352;
+  --m3-primary: #64B5F6;
+  --m3-primary-hover: #90CAF9;
+  --m3-on-primary: #0A1320;
+  --m3-primary-container: #153E75;
+  --m3-on-primary-container: #E3F2FD;
+  --m3-ink: #F0F6FC;
+  --m3-ink-muted: #BDD0E4;
+  --m3-ink-subtle: #8CA6C4;
+  --m3-divider: rgba(100, 181, 246, 0.14);
+  --m3-divider-strong: rgba(100, 181, 246, 0.24);
+  --m3-header-solid: #101D30;
+  --tone-upcoming: #64B5F6;
+
+  --sheet-hero: #0A1320;
+  --sheet-events: #101D30;
+  --sheet-talks: #13233A;
+  --sheet-publications: #0E1B2D;
+  --sheet-footer: #08101B;
+}
