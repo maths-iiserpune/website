@@ -9,10 +9,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/m3/tokens.css" />
-    <link rel="stylesheet" href="/css/m3/base.css" />
-    <link rel="stylesheet" href="/css/m3/components.css" />
-    <link rel="stylesheet" href="/css/m3/app.css" />
+    <link rel="stylesheet" href="/css/m3/tokens.css?v=3" />
+    <link rel="stylesheet" href="/css/m3/base.css?v=3" />
+    <link rel="stylesheet" href="/css/m3/components.css?v=3" />
+    <link rel="stylesheet" href="/css/m3/app.css?v=3" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -20,10 +20,9 @@
 
     <main class="main-shell" id="main-content">
       <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
-        <div class="stack-sheet__inner container" style="padding-block:44px 56px">
-          <a href="/" style="display:inline-flex;font-size:13.5px;color:var(--m3-ink-subtle);margin-bottom:20px">← Home</a>
-          <div class="surface-mint" style="border-radius:32px;padding:44px;box-shadow:var(--m3-shadow-soft)">
-            <p style="font-size:13px;font-weight:600;color:var(--m3-on-primary-container);margin-bottom:12px">Flagship Competition · Undergraduate Proof Olympiad</p>
+        <div class="stack-sheet__inner container sub-hero">
+          <a class="back-link" href="/">← Home</a>
+          <div class="surface-mint feature-panel--hero">
             <h1 class="page-title">Axiomathica</h1>
             <p class="section-sub">A proof-based undergraduate contest exploring real and complex analysis, point-set topology, and abstract algebra.</p>
             <div id="axo-cta"></div>
@@ -34,12 +33,12 @@
 
       <section class="stack-sheet stack-sheet--overlap" style="z-index:20;background:var(--sheet-events)">
         <div class="stack-sheet__inner container section-pad">
-          <h2 class="section-title" style="margin-bottom:28px">Core Syllabus</h2>
+          <h2 class="section-title section-title--mb">Core Syllabus</h2>
           <div class="two-col-grid">
-            <div class="tonal-card" style="padding:28px"><h3 class="font-editorial" style="font-size:22px">Real &amp; Metric Analysis</h3><p style="margin-top:8px;color:var(--m3-ink-muted);font-size:15px">Uniform convergence, continuity, compactness, connectedness, Riemann integration, and differentiability.</p></div>
-            <div class="tonal-card" style="padding:28px"><h3 class="font-editorial" style="font-size:22px">Complex Analysis</h3><p style="margin-top:8px;color:var(--m3-ink-muted);font-size:15px">Holomorphic functions, Cauchy–Riemann equations, contour integration, Liouville’s theorem, and residues.</p></div>
-            <div class="tonal-card" style="padding:28px"><h3 class="font-editorial" style="font-size:22px">Point-Set Topology</h3><p style="margin-top:8px;color:var(--m3-ink-muted);font-size:15px">Topological spaces, bases, subspace &amp; product topologies, Hausdorff separation, and homeomorphisms.</p></div>
-            <div class="tonal-card" style="padding:28px"><h3 class="font-editorial" style="font-size:22px">Abstract Algebra</h3><p style="margin-top:8px;color:var(--m3-ink-muted);font-size:15px">Groups, group actions, Sylow theory, rings, ideals, quotient rings, and finite fields.</p></div>
+            <div class="tonal-card card-pad"><h3 class="font-editorial info-card-title">Real &amp; Metric Analysis</h3><p class="info-card-copy">Uniform convergence, continuity, compactness, connectedness, Riemann integration, and differentiability.</p></div>
+            <div class="tonal-card card-pad"><h3 class="font-editorial info-card-title">Complex Analysis</h3><p class="info-card-copy">Holomorphic functions, Cauchy–Riemann equations, contour integration, Liouville’s theorem, and residues.</p></div>
+            <div class="tonal-card card-pad"><h3 class="font-editorial info-card-title">Point-Set Topology</h3><p class="info-card-copy">Topological spaces, bases, subspace &amp; product topologies, Hausdorff separation, and homeomorphisms.</p></div>
+            <div class="tonal-card card-pad"><h3 class="font-editorial info-card-title">Abstract Algebra</h3><p class="info-card-copy">Groups, group actions, Sylow theory, rings, ideals, quotient rings, and finite fields.</p></div>
           </div>
         </div>
         <div class="stack-sheet__veil" aria-hidden="true"></div>
@@ -47,7 +46,7 @@
 
       <section class="stack-sheet stack-sheet--overlap" id="papers" style="z-index:30;background:var(--sheet-publications)">
         <div class="stack-sheet__inner container section-pad">
-          <h2 class="section-title" style="margin-bottom:28px">Past Papers, Solutions &amp; Samples</h2>
+          <h2 class="section-title section-title--mb">Past Papers, Solutions &amp; Samples</h2>
           <div id="papers-list" class="talk-list"></div>
         </div>
         <div class="stack-sheet__veil" aria-hidden="true"></div>
@@ -58,6 +57,6 @@
       </div>
     </main>
 
-    <script type="module" src="/js/pages/axiomathica.js"></script>
+    <script type="module" src="/js/pages/axiomathica.js?v=3"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 /home               /                         301
-/events/:slug       /events/detail            200
-/talks/:slug        /talks/detail             200
-/events/:slug/      /events/detail            200
-/talks/:slug/       /talks/detail             200
+/events/:slug       /event-detail             200
+/talks/:slug        /talk-detail              200
+/events/:slug/      /event-detail             200
+/talks/:slug/       /talk-detail              200

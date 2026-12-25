@@ -9,7 +9,7 @@
 
 import { search } from '../api.js';
 import { initShell } from '../nav.js';
-import { initStackSheets } from '../stack.js';
+import { initStackSheets } from '../stack.js?v=2';
 import {
   buildFilterUrl,
   currentParams,

@@ -1,5 +1,5 @@
 /**
- * ui.js — DOM builders shared by the M3 public pages:
+ * ui.js — DOM builders shared by the public pages:
  * home, events, talks, axiomathica, mathzine, about.
  *
  * Every value taken from `/api/*` is UNTRUSTED. Text goes through
@@ -92,9 +92,10 @@ export function eventCard(event) {
   const poster = eventPosterSource(event);
   const seriesName = clean(event.series_name);
   const venue = clean(event.venue);
-  const excerpt = plainExcerpt(event.summary_md, 150);
+  const excerpt = plainExcerpt(event.summary_md, 145);
   const dateText = formatDateRange(event.starts_at, event.ends_at);
   const label = statusLabel(event.status);
+  const statusClass = event.status === 'upcoming' || event.status === 'ongoing' ? 'tone-upcoming' : 'tone-muted';
 
   const card = document.createElement('a');
   card.className = 'tonal-card tonal-card--interactive event-card';
@@ -105,17 +106,13 @@ export function eventCard(event) {
     </div>
     <div class="event-card__body">
       <div class="meta-line">
-        <span style="font-weight:600;color:${statusColor(event.status)}">${esc(label)}</span>
+        <span class="${statusClass}" style="font-weight:600">${esc(label)}</span>
         <span aria-hidden="true">·</span>
         <span class="font-mono-tabular">${esc(dateText)}</span>
       </div>
-      <h3 style="font-size:20px;font-weight:600;line-height:1.28">${esc(event.title)}</h3>
-      ${
-        excerpt
-          ? `<p style="margin-top:10px;font-size:14.5px;line-height:1.6;color:var(--m3-ink-muted);flex:1">${esc(excerpt)}</p>`
-          : '<p style="flex:1"></p>'
-      }
-      <div style="margin-top:16px;font-size:13px;color:var(--m3-primary);font-weight:600">${esc(
+      <h3 class="event-card__title">${esc(event.title)}</h3>
+      ${excerpt ? `<p class="event-card__excerpt">${esc(excerpt)}</p>` : '<p class="event-card__excerpt"></p>'}
+      <div class="event-card__cta">${esc(
         [seriesName, venue].filter(Boolean).join(' · ') || 'View details'
       )} →</div>
     </div>
@@ -144,20 +141,18 @@ export function talkRow(talk, { withAbstract = false, excerptLimit = 220 } = {})
   const row = document.createElement('article');
   row.className = 'talk-row';
   row.innerHTML = `
-    <div style="font-size:13px">
-      <div style="font-weight:600;color:var(--m3-primary)">${esc(seriesName || 'Talk')}</div>
-      <div class="font-mono-tabular" style="color:var(--m3-ink-subtle)">${esc(dateText)}</div>
+    <div class="talk-row__meta">
+      <div class="talk-row__series">${esc(seriesName || 'Talk')}</div>
+      <div class="talk-row__date font-mono-tabular">${esc(dateText)}</div>
     </div>
-    <div style="min-width:0">
+    <div class="talk-row__main">
       <a class="talk-row__title" href="${esc(href)}">
-        <h3 class="font-editorial" style="font-size:21px;font-weight:500">${esc(talk.title)}</h3>
+        <h3 class="font-editorial talk-row__heading">${esc(talk.title)}</h3>
       </a>
-      <p style="font-size:13.5px;color:var(--m3-ink-subtle);margin-top:4px">${esc(
-        [speaker, affiliation].filter(Boolean).join(' · ')
-      )}</p>
+      <p class="talk-row__byline">${esc([speaker, affiliation].filter(Boolean).join(' · '))}</p>
       <div class="talk-row__excerpt" data-talk-excerpt></div>
     </div>
-    <a href="${esc(href)}" style="font-size:13px;color:var(--m3-ink-subtle);white-space:nowrap">${
+    <a class="talk-row__action" href="${esc(href)}">${
       talk.youtube_id ? 'Video · ' : ''
     }${talk.slides_url ? 'Slides · ' : ''}Open →</a>
   `;
@@ -228,7 +223,7 @@ export function sortPublications(items, kindOrder = ['question', 'solutions', 's
 /* Team                                                                       */
 /* -------------------------------------------------------------------------- */
 
-/** Team member card with monogram avatar fallback (`avatarFor`-style). */
+/** Team member card with monogram avatar fallback. */
 export function teamCard(member) {
   const name = clean(member.name);
   const role = clean(member.role);
@@ -239,13 +234,11 @@ export function teamCard(member) {
   const card = document.createElement('article');
   card.className = 'tonal-card team-card';
   card.innerHTML = `
-    <img class="team-card__avatar" src="${esc(photo)}" alt="" loading="lazy" width="52" height="52" />
-    <div style="min-width:0">
-      <div style="font-size:12px;font-weight:600;color:var(--m3-primary);text-transform:capitalize">${esc(
-        category || 'Team'
-      )}</div>
-      <h3 style="font-size:17px;font-weight:600">${esc(name)}</h3>
-      <p style="font-size:13.5px;color:var(--m3-ink-muted)">${esc(role)}</p>
+    <img class="team-card__avatar" src="${esc(photo)}" alt="" loading="lazy" width="50" height="50" />
+    <div class="team-card__body">
+      <div class="team-card__category">${esc(category || 'Team')}</div>
+      <h3 class="team-card__name">${esc(name)}</h3>
+      <p class="team-card__role">${esc(role)}</p>
       ${blurb ? `<p class="team-card__blurb">${esc(blurb)}</p>` : ''}
     </div>
   `;

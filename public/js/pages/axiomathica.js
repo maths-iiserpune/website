@@ -11,7 +11,7 @@
 
 import { getHome, getPublications } from '../api.js';
 import { initShell } from '../nav.js';
-import { initStackSheets } from '../stack.js';
+import { initStackSheets } from '../stack.js?v=2';
 import {
   AXO_SETTING_KEYS,
   formatDateIfValid,
@@ -41,12 +41,11 @@ function renderCta(container, settings) {
     container.innerHTML = `
       <div class="cta-panel">
         <div>
-          <p style="font-weight:600">Registrations for the next edition are currently closed.</p>
+          <p class="cta-panel__title">Registrations for the next edition are currently closed.</p>
           <p class="cta-panel__facts">Browse the archive of past papers below.</p>
         </div>
         <a class="ihb ihb--tonal ihb--sm" href="#papers">
-          <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Past papers</span></span>
-          <span class="ihb__hover" aria-hidden="true">Past papers ↓</span>
+          <span class="ihb__resting"><span class="ihb__resting-label">Past papers ↓</span></span>
         </a>
       </div>
     `;
@@ -65,17 +64,15 @@ function renderCta(container, settings) {
   container.innerHTML = `
     <div class="cta-panel">
       <div>
-        <p style="font-weight:600">${esc(year ? `Axiomathica ${year} registrations are open.` : 'Registrations are open.')}</p>
+        <p class="cta-panel__title">${esc(year ? `Axiomathica ${year} registrations are open.` : 'Registrations are open.')}</p>
         ${facts.length ? `<p class="cta-panel__facts font-mono-tabular">${esc(facts.join(' · '))}</p>` : ''}
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <div class="ihb-row">
         <a class="ihb ihb--primary" href="${esc(regUrl)}" target="_blank" rel="noopener noreferrer">
-          <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">${esc(label)}</span></span>
-          <span class="ihb__hover" aria-hidden="true">${esc(label)} ↗</span>
+          <span class="ihb__resting"><span class="ihb__resting-label">${esc(label)} ↗</span></span>
         </a>
         <a class="ihb ihb--tonal" href="#papers">
-          <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Past papers</span></span>
-          <span class="ihb__hover" aria-hidden="true">Past papers ↓</span>
+          <span class="ihb__resting"><span class="ihb__resting-label">Past papers ↓</span></span>
         </a>
       </div>
     </div>
@@ -93,18 +90,15 @@ function renderPaperRow(item) {
   const row = document.createElement('article');
   row.className = 'talk-row';
   row.innerHTML = `
-    <div style="font-size:13px">
-      <div style="font-weight:600;color:var(--m3-primary)">${esc(tag)}</div>
-      <div class="font-mono-tabular" style="color:var(--m3-ink-subtle)">${esc(yearText || '—')}</div>
+    <div class="talk-row__meta">
+      <div class="talk-row__series">${esc(tag)}</div>
+      <div class="talk-row__date font-mono-tabular">${esc(yearText || '—')}</div>
     </div>
-    <div style="min-width:0">
-      <h3 class="font-editorial" style="font-size:21px;font-weight:500">${esc(item.title)}</h3>
-      <p style="font-size:14px;color:var(--m3-ink-muted);margin-top:4px">${esc(tag)}${
-        yearText ? ` · ${esc(yearText)}` : ''
-      }</p>
+    <div class="talk-row__main">
+      <h3 class="font-editorial talk-row__heading">${esc(item.title)}</h3>
     </div>
   `;
-  row.appendChild(pdfLinkElement(item.file_url, 'PDF'));
+  row.appendChild(pdfLinkElement(item.file_url, 'PDF ↗'));
   return row;
 }
 

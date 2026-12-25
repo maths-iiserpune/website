@@ -8,7 +8,7 @@
 
 import { getPublications } from '../api.js';
 import { initShell } from '../nav.js';
-import { initStackSheets } from '../stack.js';
+import { initStackSheets } from '../stack.js?v=2';
 import { clear, esc, note, pdfLinkElement, sortPublications } from './ui.js';
 
 const COVER_GRADIENTS = [
@@ -24,22 +24,23 @@ function issueCard(item, index) {
   const title = typeof item.title === 'string' ? item.title : '';
 
   const card = document.createElement('article');
-  card.className = 'tonal-card tonal-card--interactive';
-  card.style.cssText = 'padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:18px';
+  card.className = 'tonal-card tonal-card--interactive issue-card';
 
   const top = document.createElement('div');
   top.innerHTML = `
-    <div style="background:${bg};color:#FFFFFF;border-radius:20px;aspect-ratio:4/3;padding:24px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:18px">
-      <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.72" class="font-mono-tabular"><span>MATHZINE</span><span>${esc(yearText)}</span></div>
-      <span class="font-editorial" style="font-size:44px;line-height:1">${esc(yearText || '—')}</span>
+    <div class="issue-card__cover" style="background:${bg}">
+      <div class="issue-card__cover-top font-mono-tabular"><span>MATHZINE</span><span>${esc(yearText)}</span></div>
+      <span class="font-editorial issue-card__cover-year">${esc(yearText || '—')}</span>
     </div>
-    <h3 class="font-editorial" style="font-size:22px">${esc(title)}</h3>
-    <p style="font-size:13.5px;color:var(--m3-ink-subtle);margin-top:4px">Issue · ${esc(yearText || '—')}</p>
+    <div class="issue-card__body">
+      <h3 class="font-editorial issue-card__title">${esc(title)}</h3>
+      <p class="issue-card__meta">Issue · ${esc(yearText || '—')}</p>
+    </div>
   `;
   card.appendChild(top);
 
   const link = pdfLinkElement(item.file_url, 'Open PDF ↗');
-  link.style.alignSelf = 'flex-start';
+  link.classList.add('issue-card__action');
   card.appendChild(link);
   return card;
 }

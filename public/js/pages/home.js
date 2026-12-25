@@ -1,38 +1,68 @@
 /**
- * home.js — Ported home page (M3 layout) wired to GET /api/home.
+ * home.js — Compact editorial home page.
  *
  * Renders:
  *   - pinned announcements (Markdown + KaTeX via renderRichText)
- *   - upcoming / recent events (/events/<slug> cards)
- *   - recent talks with series filter pills (server-filtered /api/talks)
- *   - the Axiomathica registration CTA from site_settings
- *
- * All API text is untrusted and escaped before markup insertion.
+ *   - Events: single featured latest event + hairline series directory with live edition counts
+ *   - Talks: compact 6-series directory with live talk counts + 5 latest talks ledger
+ *   - Axiomathica registration CTA from site_settings
  */
 
-import { getHome, getTalks } from '../api.js';
+import { getEvents, getHome, getTalks } from '../api.js';
 import { initShell } from '../nav.js';
-import { initStackSheets } from '../stack.js';
+import { initStackSheets } from '../stack.js?v=3';
 import { renderRichText } from '../math.js';
 import {
   AXO_SETTING_KEYS,
   clear,
+  eventPosterSource,
+  formatDate,
+  formatDateRange,
   isHttpUrl,
+  isSafeSlug,
+  plainExcerpt,
   typesetWhenReady,
 } from './shared.js';
-import { clean, esc, eventCard, note, talkRow } from './ui.js';
+import { clean, esc, note, statusLabel } from './ui.js';
 
-const TALK_SERIES = [
-  { slug: 'student-talks', name: 'Student Talks' },
-  { slug: 'lets-talk-math', name: "Let's Talk Math" },
-  { slug: 'ms-talk-series', name: 'MS Talk Series' },
-  { slug: 'pi-day-talks', name: 'π-Day Talks' },
-  { slug: 'professor-talks', name: 'Professor Talks' },
-  { slug: 'polya-collective-talks', name: 'Pólya Collective Talks' },
-];
+const EVENT_SERIES_ORDER = ['pi-week', 'integration-bee', 'may-12-initiative', 'sudoku'];
 
 function asItems(value) {
   return Array.isArray(value) ? value.filter((item) => item && typeof item === 'object') : [];
+}
+
+function eventSortValue(ev) {
+  if (ev.starts_at) {
+    const ts = Date.parse(ev.starts_at);
+    if (Number.isFinite(ts)) return ts;
+  }
+  const yr = Number(ev.edition_year);
+  if (Number.isFinite(yr) && yr >= 1900 && yr <= 2100) {
+    return Date.UTC(yr, 0, 1);
+  }
+  return -Infinity;
+}
+
+function compareEventsDesc(a, b) {
+  const diff = eventSortValue(b) - eventSortValue(a);
+  if (diff !== 0) return diff;
+  const yrDiff = (Number(b.edition_year) || 0) - (Number(a.edition_year) || 0);
+  if (yrDiff !== 0) return yrDiff;
+  return (Number(b.id) || 0) - (Number(a.id) || 0);
+}
+
+function talkSortValue(talk) {
+  if (talk && talk.delivered_on) {
+    const ts = Date.parse(talk.delivered_on);
+    if (Number.isFinite(ts)) return ts;
+  }
+  return -Infinity;
+}
+
+function compareTalksDesc(a, b) {
+  const diff = talkSortValue(b) - talkSortValue(a);
+  if (diff !== 0) return diff;
+  return (Number(b.id) || 0) - (Number(a.id) || 0);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -71,9 +101,7 @@ function renderAnnouncements(section, container, announcements) {
       link.href = announcement.cta_url.trim();
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.innerHTML = `<span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">${esc(
-        ctaLabel
-      )}</span></span><span class="ihb__hover" aria-hidden="true">${esc(ctaLabel)} ↗</span>`;
+      link.innerHTML = `<span class="ihb__resting"><span class="ihb__resting-label">${esc(ctaLabel)} ↗</span></span>`;
       actions.appendChild(link);
       card.appendChild(actions);
     }
@@ -84,37 +112,185 @@ function renderAnnouncements(section, container, announcements) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Events                                                                      */
+/* Events (Lead + Series Directory)                                            */
 /* -------------------------------------------------------------------------- */
 
-function renderEventGroup(container, events, emptyText) {
+function renderEventLead(container, event) {
   if (!container) return;
   clear(container);
-  const list = asItems(events);
-  if (list.length === 0) {
-    note(container, emptyText);
+  if (!event) {
+    note(container, 'No events published yet.');
     return;
   }
-  const grid = document.createElement('div');
-  grid.className = 'events-grid';
-  for (const event of list) grid.appendChild(eventCard(event));
-  container.appendChild(grid);
+  const slug = isSafeSlug(event.slug) ? event.slug : null;
+  const href = slug ? `/events/${slug}` : '/events/';
+  const poster = eventPosterSource(event);
+  const label = statusLabel(event.status);
+  const statusClass = event.status === 'upcoming' || event.status === 'ongoing' ? 'tone-upcoming' : 'tone-muted';
+  const dateText = formatDateRange(event.starts_at, event.ends_at);
+  const seriesName = clean(event.series_name);
+  const venue = clean(event.venue);
+  const excerpt = plainExcerpt(event.summary_md, 190);
+
+  const article = document.createElement('article');
+  article.className = 'event-lead';
+  article.innerHTML = `
+    <a class="event-lead__media" href="${esc(href)}" tabindex="-1" aria-hidden="true">
+      <img src="${esc(poster)}" alt="" loading="lazy" width="960" height="600" />
+    </a>
+    <div class="event-lead__body">
+      <div class="meta-line">
+        <span class="${statusClass}" style="font-weight:600">${esc(label)}</span>
+        ${seriesName ? `<span aria-hidden="true">·</span><span>${esc(seriesName)}</span>` : ''}
+        ${dateText ? `<span aria-hidden="true">·</span><span class="font-mono-tabular">${esc(dateText)}</span>` : ''}
+      </div>
+      <a class="event-lead__title" href="${esc(href)}">${esc(event.title)}</a>
+      ${excerpt ? `<p class="event-lead__excerpt">${esc(excerpt)}</p>` : ''}
+      ${venue ? `<p class="event-lead__meta">${esc(venue)}</p>` : ''}
+      <div class="event-lead__cta">
+        <a class="ihb ihb--tonal ihb--sm" href="${esc(href)}">
+          <span class="ihb__resting"><span class="ihb__resting-label">Open edition →</span></span>
+        </a>
+      </div>
+    </div>
+  `;
+  container.appendChild(article);
+}
+
+function renderEventSeries(wrap, container, events) {
+  if (!wrap || !container) return;
+  clear(container);
+  if (!events.length) {
+    wrap.hidden = true;
+    return;
+  }
+
+  const map = new Map();
+  for (const ev of events) {
+    const slug = isSafeSlug(ev.series_slug) ? ev.series_slug : 'other';
+    const name = clean(ev.series_name) || 'Other Events';
+    if (!map.has(slug)) map.set(slug, { slug, name, items: [] });
+    map.get(slug).items.push(ev);
+  }
+
+  const groups = Array.from(map.values())
+    .map((g) => ({
+      ...g,
+      items: g.items.slice().sort(compareEventsDesc),
+    }))
+    .sort((a, b) => {
+      const latestDiff = compareEventsDesc(a.items[0], b.items[0]);
+      if (latestDiff !== 0) return latestDiff;
+      const ia = EVENT_SERIES_ORDER.indexOf(a.slug);
+      const ib = EVENT_SERIES_ORDER.indexOf(b.slug);
+      const ra = ia === -1 ? EVENT_SERIES_ORDER.length : ia;
+      const rb = ib === -1 ? EVENT_SERIES_ORDER.length : ib;
+      return ra !== rb ? ra - rb : a.name.localeCompare(b.name);
+    });
+
+  for (const g of groups) {
+    const latest = g.items[0];
+    const yearHint = latest?.edition_year ? `Latest: ${latest.edition_year}` : '';
+    const countText = `${g.items.length} ${g.items.length === 1 ? 'edition' : 'editions'}`;
+
+    const a = document.createElement('a');
+    a.className = 'series-index__row';
+    a.href = `/events/#series-${encodeURIComponent(g.slug)}`;
+    a.innerHTML = `
+      <div class="series-index__left">
+        <div class="series-index__name">${esc(g.name)}</div>
+        ${latest ? `<div class="series-index__meta">${esc(latest.title)}${yearHint ? ` · ${esc(yearHint)}` : ''}</div>` : ''}
+      </div>
+      <span class="series-index__right"><span>${esc(countText)}</span><span aria-hidden="true">→</span></span>
+    `;
+    container.appendChild(a);
+  }
+
+  wrap.hidden = false;
 }
 
 /* -------------------------------------------------------------------------- */
-/* Talks                                                                       */
+/* Talks (Series Directory + Compact Ledger)                                   */
 /* -------------------------------------------------------------------------- */
 
-function renderTalkRows(container, talks, emptyText) {
+function renderTalkSeries(container, talks) {
   if (!container) return;
   clear(container);
-  const list = asItems(talks);
-  if (list.length === 0) {
-    note(container, emptyText);
+  if (!talks.length) {
+    note(container, 'No talk series published yet.');
     return;
   }
-  for (const talk of list.slice(0, 12)) {
-    container.appendChild(talkRow(talk));
+
+  const map = new Map();
+  for (const t of talks) {
+    const slug = isSafeSlug(t.series_slug) ? t.series_slug : 'other';
+    const name = clean(t.series_name) || 'Talks';
+    if (!map.has(slug)) map.set(slug, { slug, name, items: [] });
+    map.get(slug).items.push(t);
+  }
+
+  const groups = Array.from(map.values())
+    .map((g) => ({
+      ...g,
+      items: g.items.slice().sort(compareTalksDesc),
+    }))
+    .sort((a, b) => {
+      const latestDiff = compareTalksDesc(a.items[0], b.items[0]);
+      if (latestDiff !== 0) return latestDiff;
+      const diff = b.items.length - a.items.length;
+      return diff !== 0 ? diff : a.name.localeCompare(b.name);
+    });
+
+  for (const g of groups) {
+    const latest = g.items[0];
+    const countText = `${g.items.length} ${g.items.length === 1 ? 'talk' : 'talks'}`;
+    const byline = latest ? clean(latest.speaker_name) : '';
+
+    const a = document.createElement('a');
+    a.className = 'series-index__row';
+    a.href = `/talks/#series-${encodeURIComponent(g.slug)}`;
+    a.innerHTML = `
+      <div class="series-index__left">
+        <div class="series-index__name">${esc(g.name)}</div>
+        ${byline ? `<div class="series-index__meta">Latest speaker: ${esc(byline)}</div>` : ''}
+      </div>
+      <span class="series-index__right"><span>${esc(countText)}</span><span aria-hidden="true">→</span></span>
+    `;
+    container.appendChild(a);
+  }
+}
+
+function renderLatestTalks(container, talks) {
+  if (!container) return;
+  clear(container);
+  if (!talks.length) {
+    note(container, 'No talks published yet.');
+    return;
+  }
+  const latest = talks
+    .slice()
+    .sort(compareTalksDesc)
+    .slice(0, 5);
+
+  for (const talk of latest) {
+    const slug = isSafeSlug(talk.slug) ? talk.slug : null;
+    const href = slug ? `/talks/${slug}` : '/talks/';
+    const dateText = talk.delivered_on ? formatDate(talk.delivered_on) : '—';
+    const byline = [clean(talk.speaker_name), clean(talk.series_name)].filter(Boolean).join(' · ');
+
+    const row = document.createElement('article');
+    row.className = 'ledger-row';
+    row.innerHTML = `
+      <div class="ledger-row__date">${esc(dateText)}</div>
+      <div class="ledger-row__main">
+        <a class="ledger-row__title-link" href="${esc(href)}">
+          <h4 class="ledger-row__title">${esc(talk.title)}</h4>
+        </a>
+        ${byline ? `<p class="ledger-row__byline">${esc(byline)}</p>` : ''}
+      </div>
+      <a class="ledger-row__action" href="${esc(href)}">Open →</a>
+    `;
+    container.appendChild(row);
   }
 }
 
@@ -150,25 +326,19 @@ function renderAxoPanel(panel, settings) {
   let actionHtml = '';
   if (isOpen && isHttpUrl(regUrl)) {
     actionHtml = `<a class="ihb ihb--primary ihb--sm" href="${esc(regUrl)}" target="_blank" rel="noopener noreferrer">
-        <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">${esc(
-          label || 'Apply now'
-        )}</span></span>
-        <span class="ihb__hover" aria-hidden="true">${esc(label || 'Apply now')} ↗</span>
+        <span class="ihb__resting"><span class="ihb__resting-label">${esc(label || 'Apply now')} ↗</span></span>
       </a>`;
   } else {
     actionHtml = `<a class="ihb ihb--tonal ihb--sm" href="/axiomathica/">
-        <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">See past papers</span></span>
-        <span class="ihb__hover" aria-hidden="true">See past papers →</span>
+        <span class="ihb__resting"><span class="ihb__resting-label">See past papers →</span></span>
       </a>`;
   }
 
   panel.innerHTML = `
-    <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--m3-divider)">
-      <p style="font-size:13px;font-weight:600;color:var(--m3-on-primary-container);margin-bottom:8px">${
-        isOpen ? 'Registrations open' : 'Registrations closed'
-      }</p>
-      ${facts.length ? `<p class="font-mono-tabular" style="font-size:12.5px;color:var(--m3-ink-muted)">${esc(facts.join(' · '))}</p>` : ''}
-      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">${actionHtml}</div>
+    <div class="axo-inline-status">
+      <p class="axo-inline-status__label">${isOpen ? 'Registrations open' : 'Registrations closed'}</p>
+      ${facts.length ? `<p class="axo-inline-status__facts font-mono-tabular">${esc(facts.join(' · '))}</p>` : ''}
+      <div class="axo-inline-status__actions">${actionHtml}</div>
     </div>
   `;
 }
@@ -192,87 +362,42 @@ function init() {
 
   const announcementsSection = document.getElementById('home-announcements');
   const announcementsEl = document.getElementById('home-announcements-list');
-  const upcomingEl = document.getElementById('home-events-upcoming');
-  const recentWrap = document.getElementById('home-events-recent-wrap');
-  const recentEl = document.getElementById('home-events-recent');
+  const eventLeadEl = document.getElementById('home-event-lead');
+  const eventSeriesWrap = document.getElementById('home-event-series-wrap');
+  const eventSeriesEl = document.getElementById('home-event-series');
+  const talkSeriesEl = document.getElementById('home-talk-series');
   const talksEl = document.getElementById('home-talks');
-  const filtersEl = document.getElementById('home-talk-filters');
   const axoPanel = document.getElementById('home-axo-panel');
 
-  if (upcomingEl) note(upcomingEl, 'Loading events…');
-  if (recentEl) note(recentEl, 'Loading events…');
+  if (eventLeadEl) note(eventLeadEl, 'Loading events…');
   if (talksEl) note(talksEl, 'Loading talks…');
 
-  // Talk series filter pills (server-filtered through /api/talks).
-  let activeSeries = 'all';
-  let talkSeq = 0;
+  Promise.allSettled([getHome(), getEvents(), getTalks()])
+    .then(([homeRes, eventsRes, talksRes]) => {
+      const home = homeRes.status === 'fulfilled' && homeRes.value ? homeRes.value : {};
+      const allEvents = eventsRes.status === 'fulfilled' ? asItems(eventsRes.value?.items) : [];
+      const allTalks = talksRes.status === 'fulfilled' ? asItems(talksRes.value?.items) : [];
 
-  const loadSeries = async (slug) => {
-    const seq = ++talkSeq;
-    if (slug === 'all') return null;
-    try {
-      const data = await getTalks({ series: slug });
-      if (seq !== talkSeq) return undefined;
-      return data;
-    } catch {
-      if (seq !== talkSeq) return undefined;
-      return null;
-    }
-  };
+      renderAnnouncements(announcementsSection, announcementsEl, home.announcements);
 
-  if (filtersEl) {
-    const options = [{ slug: 'all', name: 'All' }, ...TALK_SERIES];
-    for (const option of options) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'filter-pill';
-      button.setAttribute('data-active', option.slug === activeSeries ? 'true' : 'false');
-      button.innerHTML = `<span>${esc(option.name)}</span>`;
-      button.addEventListener('click', async () => {
-        activeSeries = option.slug;
-        filtersEl.querySelectorAll('button').forEach((btn) =>
-          btn.setAttribute('data-active', btn === button ? 'true' : 'false')
-        );
-        if (option.slug === 'all') {
-          renderTalkRows(talksEl, homeTalks, 'No talks published yet.');
-          return;
-        }
-        note(talksEl, 'Loading talks…');
-        const data = await loadSeries(option.slug);
-        if (data === undefined) return;
-        if (data === null) {
-          note(talksEl, 'We couldn’t load talks for this series right now.');
-          return;
-        }
-        renderTalkRows(talksEl, data.items, 'No talks in this series yet.');
-      });
-      filtersEl.appendChild(button);
-    }
-  }
+      const fallbackEvents = [
+        ...asItems(home.events?.upcoming),
+        ...asItems(home.events?.recent),
+      ];
+      const eventsSource = allEvents.length ? allEvents : fallbackEvents;
+      const sortedEvents = eventsSource.slice().sort(compareEventsDesc);
+      const featuredEvent =
+        sortedEvents.find((ev) => ev.status === 'upcoming' || ev.status === 'ongoing') || sortedEvents[0] || null;
 
-  let homeTalks = [];
+      renderEventLead(eventLeadEl, featuredEvent);
+      renderEventSeries(eventSeriesWrap, eventSeriesEl, eventsSource);
 
-  getHome()
-    .then((data) => {
-      const payload = data && typeof data === 'object' ? data : {};
+      const fallbackTalks = asItems(home.talks?.recent);
+      const talksSource = allTalks.length ? allTalks : fallbackTalks;
+      renderTalkSeries(talkSeriesEl, talksSource);
+      renderLatestTalks(talksEl, talksSource);
 
-      renderAnnouncements(announcementsSection, announcementsEl, payload.announcements);
-
-      const events = payload.events && typeof payload.events === 'object' ? payload.events : {};
-      renderEventGroup(upcomingEl, events.upcoming, 'No upcoming events right now.');
-      renderEventGroup(recentEl, events.recent, 'No past events archived yet.');
-      if (recentWrap) recentWrap.hidden = asItems(events.recent).length === 0;
-
-      const talks = payload.talks && typeof payload.talks === 'object' ? payload.talks : {};
-      homeTalks = asItems(talks.recent);
-      renderTalkRows(talksEl, homeTalks, 'No talks published yet.');
-
-      if (axoPanel && payload.settings) renderAxoPanel(axoPanel, payload.settings);
-    })
-    .catch(() => {
-      if (upcomingEl) note(upcomingEl, 'We couldn’t load events right now. Please try again in a moment.');
-      if (recentEl) note(recentEl, 'We couldn’t load events right now.');
-      if (talksEl) note(talksEl, 'We couldn’t load talks right now. Please try again in a moment.');
+      if (axoPanel && home.settings) renderAxoPanel(axoPanel, home.settings);
     })
     .finally(() => {
       initStackSheets();

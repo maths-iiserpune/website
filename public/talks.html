@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Talks · Maths Club IISER Pune</title>
+    <meta name="description" content="Student talks, Let's Talk Math, MS Talk Series, π-Day Talks, Professor lectures, and Pólya reading circles organized by series." />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/m3/tokens.css?v=5" />
+    <link rel="stylesheet" href="/css/m3/base.css?v=5" />
+    <link rel="stylesheet" href="/css/m3/components.css?v=5" />
+    <link rel="stylesheet" href="/css/m3/app.css?v=5" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="site-header"></div>
+
+    <main class="main-shell" id="main-content">
+      <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
+        <div class="stack-sheet__inner container sub-hero">
+          <a class="back-link" href="/">← Home</a>
+          <h1 class="page-title">Talks &amp; Reading Circles</h1>
+          <p class="section-sub">Six recurring talk formats arranged newest first as separate editorial ledgers below. Jump directly to a series or search across speakers, titles, and abstracts.</p>
+          <div id="talk-overview" class="category-overview" hidden>
+            <p class="category-overview__label">Latest from each series</p>
+            <div id="talk-overview-grid" class="category-overview__grid category-overview__grid--talks"></div>
+          </div>
+        </div>
+        <div class="stack-sheet__veil" aria-hidden="true"></div>
+      </section>
+
+      <nav class="jump-nav" aria-label="Talk series index">
+        <div class="container jump-nav__inner">
+          <div class="jump-nav__links" id="talk-jump-links"></div>
+          <label class="sr-only" for="talk-search">Search talks</label>
+          <input id="talk-search" class="input-pill jump-nav__search" type="search" placeholder="Search talks, speakers..." maxlength="100" autocomplete="off" />
+        </div>
+      </nav>
+
+      <div id="talks-sections">
+        <section class="stack-sheet stack-sheet--overlap sheet-tint-1" style="z-index:20">
+          <div class="stack-sheet__inner container section-pad">
+            <p class="empty-note">Loading talks…</p>
+          </div>
+          <div class="stack-sheet__veil" aria-hidden="true"></div>
+        </section>
+      </div>
+
+      <section id="talks-empty" class="stack-sheet stack-sheet--overlap sheet-tint-1" style="z-index:20" hidden>
+        <div class="stack-sheet__inner container subsection-empty">
+          <p id="talks-empty-msg">No talks match that search.</p>
+        </div>
+      </section>
+
+      <div class="stack-sheet stack-sheet--overlap" style="z-index:39;background:var(--sheet-footer)">
+        <div id="site-footer" class="stack-sheet__inner"></div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/talks.js?v=5"></script>
+  </body>
+</html>

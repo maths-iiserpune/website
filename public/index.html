@@ -9,10 +9,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/m3/tokens.css" />
-    <link rel="stylesheet" href="/css/m3/base.css" />
-    <link rel="stylesheet" href="/css/m3/components.css" />
-    <link rel="stylesheet" href="/css/m3/app.css" />
+    <link rel="stylesheet" href="/css/m3/tokens.css?v=5" />
+    <link rel="stylesheet" href="/css/m3/base.css?v=5" />
+    <link rel="stylesheet" href="/css/m3/components.css?v=5" />
+    <link rel="stylesheet" href="/css/m3/app.css?v=5" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -21,35 +21,32 @@
     <main class="main-shell" id="main-content">
       <!-- Sheet 1: Hero & Announcements -->
       <section class="stack-sheet" style="z-index:10;background:var(--sheet-hero)">
-        <div class="stack-sheet__inner container" style="padding-top:20px;padding-bottom:76px">
+        <div class="stack-sheet__inner container hero-sheet__inner">
           <div class="hero-frame">
             <img class="hero-frame__img" src="/assets/images/hero-campus.jpg" alt="Sunlit modern university science campus courtyard" />
             <div class="hero-frame__scrim" aria-hidden="true"></div>
             <div class="hero-frame__content">
-              <p class="hero-kicker">Student Activities Council · IISER Pune</p>
               <h1 class="hero-title">Where curiosity meets community.</h1>
               <p class="hero-lead">A welcoming home for mathematics at IISER Pune — student talks, informal discussions, Pi-Week puzzles, Axiomathica, and annual issues of Mathzine.</p>
               <div class="hero-actions">
                 <a class="ihb ihb--hero-primary" href="/axiomathica/">
-                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Explore Axiomathica</span></span>
-                  <span class="ihb__hover" aria-hidden="true">Explore Axiomathica →</span>
+                  <span class="ihb__resting"><span class="ihb__resting-label">Explore Axiomathica →</span></span>
                 </a>
                 <a class="ihb ihb--hero-glass" href="/talks/">
-                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Browse talks</span></span>
-                  <span class="ihb__hover" aria-hidden="true">Browse talks →</span>
+                  <span class="ihb__resting"><span class="ihb__resting-label">Browse talks</span></span>
                 </a>
               </div>
             </div>
           </div>
 
           <div class="tonal-card highlights-bar">
-            <div>
-              <div class="meta-line"><span style="color:var(--m3-primary);font-weight:600">Competition</span><span aria-hidden="true">·</span><span class="font-mono-tabular">Proof Olympiad</span></div>
-              <a href="/axiomathica/" style="font-weight:500;font-size:15.5px">Axiomathica past papers, solutions &amp; syllabus ↗</a>
+            <div class="highlights-bar__item">
+              <div class="meta-line"><span class="meta-accent">Competition</span><span aria-hidden="true">·</span><span class="font-mono-tabular">Proof Olympiad</span></div>
+              <a class="highlights-bar__link" href="/axiomathica/">Axiomathica past papers, solutions &amp; syllabus ↗</a>
             </div>
-            <div>
-              <div class="meta-line"><span style="color:var(--m3-primary);font-weight:600">Publication</span><span aria-hidden="true">·</span><span class="font-mono-tabular">Annual Magazine</span></div>
-              <a href="/mathzine/" style="font-weight:500;font-size:15.5px">Read Mathzine — student essays, visual proofs &amp; annual editions ↗</a>
+            <div class="highlights-bar__item">
+              <div class="meta-line"><span class="meta-accent">Publication</span><span aria-hidden="true">·</span><span class="font-mono-tabular">Annual Magazine</span></div>
+              <a class="highlights-bar__link" href="/mathzine/">Read Mathzine — student essays, visual proofs &amp; annual editions ↗</a>
             </div>
           </div>
 
@@ -60,32 +57,26 @@
         <div class="stack-sheet__veil" aria-hidden="true"></div>
       </section>
 
-      <!-- Sheet 2: Events -->
+      <!-- Sheet 2: Events (Featured lead + compact series directory) -->
       <section id="events" class="stack-sheet stack-sheet--overlap" style="z-index:20;background:var(--sheet-events)">
         <div class="stack-sheet__inner container section-pad">
           <div class="section-head">
             <div>
               <h2 class="section-title">Events &amp; Celebrations</h2>
-              <p class="section-sub">Annual traditions, puzzle hunts, and institute-wide gatherings across the campus calendar.</p>
+              <p class="section-sub">Annual traditions, puzzle hunts, and institute-wide gatherings grouped by series.</p>
             </div>
-            <a href="/events/" style="color:var(--m3-primary);font-weight:600;font-size:14px">View all events →</a>
+            <a class="link-more" href="/events/">All event series →</a>
           </div>
-          <div id="home-events-upcoming"></div>
-          <div id="home-events-recent-wrap" hidden>
-            <div class="section-head" style="margin-top:56px">
-              <div>
-                <h3 class="section-title" style="font-size:clamp(1.5rem,2.3vw,2rem)">Recently Concluded</h3>
-                <p class="section-sub">Past editions with sessions, summaries, and write-ups in the archive.</p>
-              </div>
-              <a href="/events/" style="color:var(--m3-primary);font-weight:600;font-size:14px">Events archive →</a>
-            </div>
-            <div id="home-events-recent"></div>
+          <div id="home-event-lead"></div>
+          <div class="home-events-directory" id="home-event-series-wrap" hidden>
+            <h3 class="home-subhead">Browse by series</h3>
+            <div id="home-event-series" class="series-index"></div>
           </div>
         </div>
         <div class="stack-sheet__veil" aria-hidden="true"></div>
       </section>
 
-      <!-- Sheet 3: Talks -->
+      <!-- Sheet 3: Talks (Series directory + latest ledger rows) -->
       <section id="talks" class="stack-sheet stack-sheet--overlap" style="z-index:30;background:var(--sheet-talks)">
         <div class="stack-sheet__inner container section-pad">
           <div class="section-head">
@@ -93,10 +84,18 @@
               <h2 class="section-title">Talks &amp; Reading Circles</h2>
               <p class="section-sub">Six recurring formats spanning peer dialogues, MS thesis stories, Pólya seminars, and faculty lectures.</p>
             </div>
-            <a href="/talks/" style="color:var(--m3-primary);font-weight:600;font-size:14px">Open full archive →</a>
+            <a class="link-more" href="/talks/">Open full archive →</a>
           </div>
-          <div id="home-talk-filters" class="filter-row" role="group" aria-label="Filter talks by series"></div>
-          <div id="home-talks" class="talk-list"></div>
+          <div class="home-talks-split">
+            <div>
+              <h3 class="home-subhead">Talk series</h3>
+              <div id="home-talk-series" class="series-index"></div>
+            </div>
+            <div>
+              <h3 class="home-subhead">Latest talks</h3>
+              <div id="home-talks" class="ledger-list"></div>
+            </div>
+          </div>
         </div>
         <div class="stack-sheet__veil" aria-hidden="true"></div>
       </section>
@@ -113,32 +112,30 @@
           <div class="feature-split">
             <article class="feature-panel surface-mint">
               <div>
-                <p style="font-size:13px;font-weight:600;color:var(--m3-on-primary-container);margin-bottom:12px">Flagship Competition · Undergraduate Olympiad</p>
-                <h3 class="font-editorial" style="font-size:clamp(2rem,3.4vw,2.65rem);font-weight:500">Axiomathica</h3>
-                <p style="margin-top:14px;font-size:15.5px;line-height:1.68;color:var(--m3-ink-muted);max-width:46ch">A proof-based undergraduate contest exploring real and complex analysis, point-set topology, and abstract algebra.</p>
+                <p class="feature-meta">Flagship Competition · Undergraduate Olympiad</p>
+                <h3 class="font-editorial feature-title">Axiomathica</h3>
+                <p class="feature-copy">A proof-based undergraduate contest exploring real and complex analysis, point-set topology, and abstract algebra.</p>
               </div>
               <div>
                 <div id="home-axo-panel"></div>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:18px">
-                  <span class="font-mono-tabular" style="font-size:13.5px;color:var(--m3-ink-muted)">Syllabus · Rules · Past paper PDFs</span>
+                <div class="feature-foot">
+                  <span class="font-mono-tabular feature-foot__note">Syllabus · Rules · Past paper PDFs</span>
                   <a class="ihb ihb--primary ihb--sm" href="/axiomathica/">
-                    <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Browse past papers</span></span>
-                    <span class="ihb__hover" aria-hidden="true">Browse past papers →</span>
+                    <span class="ihb__resting"><span class="ihb__resting-label">Browse past papers →</span></span>
                   </a>
                 </div>
               </div>
             </article>
             <article class="feature-panel surface-aqua">
               <div>
-                <p style="font-size:13px;font-weight:600;color:var(--m3-on-primary-container);margin-bottom:12px">Annual Magazine</p>
-                <h3 class="font-editorial" style="font-size:clamp(1.85rem,2.8vw,2.3rem);font-weight:500">Mathzine</h3>
-                <p style="margin-top:12px;font-size:15px;line-height:1.65;color:var(--m3-ink-muted)">Student essays, visual proofs, puzzles, and mathematical storytelling curated across batches.</p>
+                <p class="feature-meta">Annual Magazine</p>
+                <h3 class="font-editorial feature-title feature-title--secondary">Mathzine</h3>
+                <p class="feature-copy">Student essays, visual proofs, puzzles, and mathematical storytelling curated across batches.</p>
               </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:14px">
-                <span class="font-mono-tabular" style="font-size:13.5px;color:var(--m3-ink-muted)">Issue archive</span>
+              <div class="feature-foot">
+                <span class="font-mono-tabular feature-foot__note">Issue archive</span>
                 <a class="ihb ihb--tonal ihb--sm" href="/mathzine/">
-                  <span class="ihb__resting"><span class="ihb__dot"></span><span class="ihb__resting-label">Read issues</span></span>
-                  <span class="ihb__hover" aria-hidden="true">Read issues →</span>
+                  <span class="ihb__resting"><span class="ihb__resting-label">Read issues →</span></span>
                 </a>
               </div>
             </article>
@@ -153,6 +150,6 @@
       </div>
     </main>
 
-    <script type="module" src="/js/pages/home.js"></script>
+    <script type="module" src="/js/pages/home.js?v=5"></script>
   </body>
 </html>

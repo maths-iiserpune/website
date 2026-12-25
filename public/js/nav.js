@@ -1,13 +1,11 @@
-/* Maths Club IISER Pune — M3 app shell (shell header, drawer, Ctrl+K search, footer)
+/* Maths Club IISER Pune — app shell (header, drawer, Ctrl+K search, footer)
  *
- * Pages that use the M3 design system call:
+ * Pages call:
  *   initShell({ activePage, chapterLabel, scrollSpySections })
  *
  * The shell mounts into `#site-header` / `#site-footer`. Search is backed by
  * the live `GET /api/search` endpoint; every result field is escaped before it
  * is inserted as HTML (the snippet keeps only the FTS `<mark>` tags).
- *
- * Every page mounts the shell via `<div id="site-header">` / `<div id="site-footer">`.
  */
 
 import { escapeHtml } from './math.js';
@@ -42,6 +40,20 @@ const TYPE_LABELS = Object.freeze({
   page: 'Page',
 });
 
+/* Consistent single-weight line icons (replaces Unicode glyphs) */
+const ICONS = {
+  search:
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  moon:
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
+  sun:
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  menu:
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  close:
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+};
+
 /** Safe label lookup for an untrusted entity_type value (no proto walk). */
 function typeLabel(entityType) {
   const key = String(entityType ?? '');
@@ -49,29 +61,23 @@ function typeLabel(entityType) {
   return key || 'Result';
 }
 
+/* Harmonized Möbius mark using the mint-teal-seafoam ramp */
 function mobiusSvg(className = 'club-logo__mark') {
   return `
     <svg viewBox="0 0 44 44" fill="none" class="${className}" aria-hidden="true">
-      <path d="M8.5 16.5C11.2 9.2 19.6 6.2 26.8 9.4C24.2 10.6 16.2 13.6 10.2 20.8C8.3 19.6 7.8 18.2 8.5 16.5Z" fill="#0F6B9B" stroke="var(--m3-ink)" stroke-width="1.2" stroke-opacity="0.45" stroke-linejoin="round"/>
-      <path d="M26.8 9.4C33.4 12.6 36.2 20.6 34.4 27.6C32.4 35.1 24.4 39.2 16.8 36.6C9.1 34 4.8 25.4 7.6 17.8C8.1 16.4 9.1 15.2 10.2 14.3C8.5 19.2 10.6 26.2 17.5 30.2C23.1 33.4 29.8 31.4 33.2 26.5C30.4 30.2 24.8 30.4 20.8 27.6C24.5 21.8 28.4 14.6 26.8 9.4Z" fill="#22A7E0" stroke="var(--m3-ink)" stroke-width="1.2" stroke-opacity="0.45" stroke-linejoin="round"/>
-      <path d="M26.8 9.4C29.8 14.4 27.6 21.4 21.4 27.6C25 30.2 30.6 30.1 33.2 26.5C35.8 21.2 34.8 13.6 26.8 9.4Z" fill="#39B8EB" stroke="var(--m3-ink)" stroke-width="1.15" stroke-opacity="0.4" stroke-linejoin="round"/>
+      <path d="M8.5 16.5C11.2 9.2 19.6 6.2 26.8 9.4C24.2 10.6 16.2 13.6 10.2 20.8C8.3 19.6 7.8 18.2 8.5 16.5Z" fill="#174944" stroke="var(--m3-ink)" stroke-width="1.1" stroke-opacity="0.35" stroke-linejoin="round"/>
+      <path d="M26.8 9.4C33.4 12.6 36.2 20.6 34.4 27.6C32.4 35.1 24.4 39.2 16.8 36.6C9.1 34 4.8 25.4 7.6 17.8C8.1 16.4 9.1 15.2 10.2 14.3C8.5 19.2 10.6 26.2 17.5 30.2C23.1 33.4 29.8 31.4 33.2 26.5C30.4 30.2 24.8 30.4 20.8 27.6C24.5 21.8 28.4 14.6 26.8 9.4Z" fill="#2C7A70" stroke="var(--m3-ink)" stroke-width="1.1" stroke-opacity="0.35" stroke-linejoin="round"/>
+      <path d="M26.8 9.4C29.8 14.4 27.6 21.4 21.4 27.6C25 30.2 30.6 30.1 33.2 26.5C35.8 21.2 34.8 13.6 26.8 9.4Z" fill="#8FC6B7" stroke="var(--m3-ink)" stroke-width="1.05" stroke-opacity="0.3" stroke-linejoin="round"/>
     </svg>
   `;
 }
 
 function logoLockupHtml() {
-  const letters = 'MATHS CLUB'
-    .split('')
-    .map(
-      (ch, i) =>
-        `<span class="club-logo__char" style="--i:${i};${ch === ' ' ? 'min-width:0.32em' : ''}">${ch === ' ' ? '&nbsp;' : ch}</span>`
-    )
-    .join('');
   return `
     <span class="club-logo">
       ${mobiusSvg()}
       <span class="club-logo__wordmark">
-        <span class="club-logo__title">${letters}</span>
+        <span class="club-logo__title">MATHS CLUB</span>
         <span class="club-logo__sub"><span class="club-logo__iiser">IISER</span><span class="club-logo__pune">PUNE</span></span>
       </span>
     </span>
@@ -137,19 +143,17 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
 
           <div class="site-header__actions">
             <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">
-              <span id="theme-icon" aria-hidden="true">☾</span>
+              <span id="theme-icon" aria-hidden="true">${ICONS.moon}</span>
             </button>
 
-            <button type="button" id="open-search-desktop" class="ihb ihb--tonal ihb--sm desktop-only" aria-label="Open search">
-              <span class="ihb__resting">
-                <span class="ihb__dot" aria-hidden="true"></span>
-                <span class="ihb__resting-label">Search</span>
-              </span>
-              <span class="ihb__hover" aria-hidden="true">Search →</span>
+            <button type="button" id="open-search-desktop" class="search-trigger desktop-only" aria-label="Open search (Ctrl+K)">
+              ${ICONS.search}
+              <span>Search</span>
+              <kbd class="search-trigger__kbd" aria-hidden="true">⌘K</kbd>
             </button>
 
-            <button type="button" id="open-search-mobile" class="icon-btn mobile-only" aria-label="Search">⌕</button>
-            <button type="button" id="open-drawer" class="icon-btn mobile-only" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
+            <button type="button" id="open-search-mobile" class="icon-btn mobile-only" aria-label="Search">${ICONS.search}</button>
+            <button type="button" id="open-drawer" class="icon-btn mobile-only" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">${ICONS.menu}</button>
           </div>
         </div>
 
@@ -164,23 +168,23 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
       <div id="mobile-drawer" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
         <div class="drawer-panel">
           <div>
-            <div class="container" style="height:var(--header-height);display:flex;align-items:center;justify-content:space-between">
+            <div class="container drawer-head">
               <a href="/" aria-label="Maths Club IISER Pune — Home">${logoLockupHtml()}</a>
-              <button type="button" id="close-drawer" class="icon-btn" aria-label="Close menu">✕</button>
+              <button type="button" id="close-drawer" class="icon-btn" aria-label="Close menu">${ICONS.close}</button>
             </div>
-            <nav style="padding:8px 16px;display:flex;flex-direction:column;gap:4px" aria-label="Mobile navigation">
+            <nav class="drawer-nav" aria-label="Mobile navigation">
               ${LINKS.map(
                 (l) =>
-                  `<a href="${l.href}" style="min-height:48px;padding:0 16px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;font-weight:500;${
-                    activePage === l.id ? 'background:var(--m3-primary-container);color:var(--m3-on-primary-container)' : ''
-                  }"><span>${l.label}</span><span aria-hidden="true">↗</span></a>`
+                  `<a class="drawer-nav__link" href="${l.href}" ${
+                    activePage === l.id ? 'aria-current="page"' : ''
+                  }><span>${l.label}</span><span aria-hidden="true">↗</span></a>`
               ).join('')}
-              <a href="/search/" style="min-height:48px;padding:0 16px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;font-weight:500"><span>Search the archive</span><span aria-hidden="true">↗</span></a>
+              <a class="drawer-nav__link" href="/search/"><span>Search the archive</span><span aria-hidden="true">↗</span></a>
             </nav>
           </div>
-          <div style="padding:24px;background:var(--m3-surface-low)">
-            <p style="font-size:12.5px;color:var(--m3-ink-subtle);margin-bottom:10px">Student Activities Council · IISER Pune</p>
-            <a href="mailto:maths@sac.iiserpune.ac.in" style="display:flex;align-items:center;min-height:44px;color:var(--m3-primary);font-weight:500;font-size:14px">maths@sac.iiserpune.ac.in</a>
+          <div class="drawer-foot">
+            <p class="drawer-foot__label">Student Activities Council · IISER Pune</p>
+            <a class="drawer-foot__email" href="mailto:maths@sac.iiserpune.ac.in">maths@sac.iiserpune.ac.in</a>
           </div>
         </div>
       </div>
@@ -188,12 +192,12 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
       <div id="search-modal" class="overlay-backdrop overlay-backdrop--center hidden" role="dialog" aria-modal="true" aria-label="Global search">
         <div class="search-panel">
           <div class="search-bar">
-            <span style="color:var(--m3-primary)" aria-hidden="true">⌕</span>
+            ${ICONS.search}
             <label class="sr-only" for="search-input">Search the archive</label>
             <input id="search-input" type="search" autocomplete="off" placeholder="Search talks, events, Axiomathica, or Mathzine..." />
-            <button type="button" id="close-search" class="icon-btn" aria-label="Close search">✕</button>
+            <button type="button" id="close-search" class="icon-btn" aria-label="Close search">${ICONS.close}</button>
           </div>
-          <div id="search-filters" class="filter-row" style="padding:12px 24px"></div>
+          <div id="search-filters" class="filter-row search-filters"></div>
           <div id="search-results" class="search-results" aria-live="polite"></div>
         </div>
       </div>
@@ -208,27 +212,27 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
         <div class="footer-grid">
           <div>
             <a href="/" aria-label="Maths Club IISER Pune — Home">${logoLockupHtml()}</a>
-            <p style="margin-top:16px;font-size:14.5px;line-height:1.68;color:var(--m3-ink-muted);max-width:42ch">
+            <p class="footer-brand-copy">
               A welcoming student-run community under the Student Activities Council at IISER Pune.
             </p>
-            <div style="margin-top:14px;font-size:13.5px;color:var(--m3-ink-subtle);display:flex;flex-direction:column;gap:4px">
+            <div class="footer-emails">
               <a href="mailto:maths@sac.iiserpune.ac.in">maths@sac.iiserpune.ac.in</a>
               <a href="mailto:maths.coordinator@sac.iiserpune.ac.in">maths.coordinator@sac.iiserpune.ac.in</a>
             </div>
           </div>
           <div>
-            <h2 style="font-size:13px;font-weight:600;margin-bottom:14px">Explore</h2>
-            <ul style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--m3-ink-muted)">
+            <h2 class="footer-heading">Explore</h2>
+            <ul class="footer-links">
               ${LINKS.map((l) => `<li><a href="${l.href}">${l.label}</a></li>`).join('')}
               <li><a href="/search/">Search the archive</a></li>
             </ul>
           </div>
           <div>
-            <h2 style="font-size:13px;font-weight:600;margin-bottom:14px">Connect</h2>
-            <ul style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--m3-ink-muted)">
+            <h2 class="footer-heading">Connect</h2>
+            <ul class="footer-links">
               <li><a href="https://www.instagram.com/mathclub.iiserpune/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
               <li><a href="https://www.youtube.com/channel/UCLw5n4g1J-SV6fQPmo2D0Yg" target="_blank" rel="noopener noreferrer">YouTube Channel</a></li>
-              <li style="color:var(--m3-ink-subtle)">Dr. Homi Bhabha Road, Pune</li>
+              <li class="footer-address">Dr. Homi Bhabha Road, Pune</li>
             </ul>
           </div>
         </div>
@@ -243,7 +247,10 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
   // Theme toggle.
   const syncThemeIcon = () => {
     const icon = document.getElementById('theme-icon');
-    if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? '☀' : '☾';
+    const toggle = document.getElementById('theme-toggle');
+    const isDark = document.documentElement.classList.contains('dark');
+    if (icon) icon.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    if (toggle) toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
   };
   syncThemeIcon();
   document.getElementById('theme-toggle')?.addEventListener('click', () => {
@@ -328,7 +335,7 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
     if (!resultsEl) return;
     resultsEl.replaceChildren();
     const p = document.createElement('p');
-    p.style.cssText = 'padding:36px 20px;text-align:center;color:var(--m3-ink-subtle)';
+    p.className = 'search-results__empty';
     p.textContent = text;
     resultsEl.appendChild(p);
   };
@@ -338,32 +345,27 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
     const row = document.createElement('div');
     row.className = 'search-result';
 
+    const markup = `
+      <div class="meta-line">
+        <span class="meta-accent">${escapeHtml(typeLabel(item.entity_type))}</span>
+        ${item.subtitle ? `<span aria-hidden="true">·</span><span>${escapeHtml(item.subtitle)}</span>` : ''}
+      </div>
+      <p class="search-result__title">${escapeHtml(item.title)}</p>
+      <p class="search-result__snippet">${snippetHtml(item.snippet)}</p>
+    `;
+
     if (!url) {
       const body = document.createElement('div');
-      body.style.cssText = 'min-width:0;flex:1';
-      body.innerHTML = `
-        <div class="meta-line" style="margin-bottom:2px">
-          <span style="color:var(--m3-primary);font-weight:600">${escapeHtml(typeLabel(item.entity_type))}</span>
-          ${item.subtitle ? `<span>·</span><span>${escapeHtml(item.subtitle)}</span>` : ''}
-        </div>
-        <p style="font-weight:600;font-size:16px">${escapeHtml(item.title)}</p>
-        <p style="font-size:13.5px;color:var(--m3-ink-muted);margin-top:2px">${snippetHtml(item.snippet)}</p>
-      `;
+      body.className = 'search-result__body';
+      body.innerHTML = markup;
       row.appendChild(body);
       return row;
     }
 
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.style.cssText = 'min-width:0;flex:1';
-    anchor.innerHTML = `
-      <div class="meta-line" style="margin-bottom:2px">
-        <span style="color:var(--m3-primary);font-weight:600">${escapeHtml(typeLabel(item.entity_type))}</span>
-        ${item.subtitle ? `<span>·</span><span>${escapeHtml(item.subtitle)}</span>` : ''}
-      </div>
-      <p style="font-weight:600;font-size:16px">${escapeHtml(item.title)}</p>
-      <p style="font-size:13.5px;color:var(--m3-ink-muted);margin-top:2px">${snippetHtml(item.snippet)}</p>
-    `;
+    anchor.className = 'search-result__body';
+    anchor.innerHTML = markup;
     anchor.addEventListener('click', () => closeSearch());
     row.appendChild(anchor);
     return row;
@@ -380,12 +382,10 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
 
     for (const item of items) resultsEl.appendChild(resultRow(item));
 
-    // Link through to the full search page with the same query.
     const all = document.createElement('a');
     all.href = `/search/?${new URLSearchParams({ q }).toString()}`;
+    all.className = 'search-results__all';
     all.textContent = `See all results for “${q}” →`;
-    all.style.cssText =
-      'display:block;padding:14px 16px;color:var(--m3-primary);font-weight:600;font-size:14px;border-top:1px solid var(--m3-divider);margin-top:6px';
     resultsEl.appendChild(all);
   };
 
@@ -431,7 +431,7 @@ export function initShell({ activePage = 'home', chapterLabel = '', scrollSpySec
       b.type = 'button';
       b.className = 'filter-pill';
       b.setAttribute('data-active', t.id === activeType ? 'true' : 'false');
-      b.innerHTML = `<span>${escapeHtml(t.label)}</span>`;
+      b.textContent = t.label;
       b.addEventListener('click', () => {
         activeType = t.id;
         filtersEl.querySelectorAll('button').forEach((btn) =>

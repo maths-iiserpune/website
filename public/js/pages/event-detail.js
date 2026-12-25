@@ -9,7 +9,7 @@
 
 import { getEvent, ApiError } from '../api.js';
 import { initShell } from '../nav.js';
-import { initStackSheets } from '../stack.js';
+import { initStackSheets } from '../stack.js?v=2';
 import { renderRichText } from '../math.js';
 import {
   clear,

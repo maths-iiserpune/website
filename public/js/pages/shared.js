@@ -387,13 +387,17 @@ const RESERVED_PATH_SEGMENTS = new Set([
   'index.html',
   'detail',
   'detail.html',
+  'event-detail',
+  'event-detail.html',
+  'talk-detail',
+  'talk-detail.html',
 ]);
 
 /**
  * Resolve the record slug for `/events/:slug` or `/talks/:slug` detail pages.
- * Rewrites serve `<listing>/detail.html`, so the slug normally arrives as a
- * query parameter; pretty paths are also accepted. Returns null when neither
- * a valid slug segment nor a valid `?slug=` is present.
+ * Rewrites serve `/event-detail.html` or `/talk-detail.html`, so the slug
+ * normally arrives in the path or as a query parameter. Returns null when
+ * neither a valid slug segment nor a valid `?slug=` is present.
  */
 export function getDetailSlug() {
   try {

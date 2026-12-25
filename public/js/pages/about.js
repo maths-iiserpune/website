@@ -12,13 +12,14 @@
 
 import { getTeam, ApiError } from '../api.js';
 import { initShell } from '../nav.js';
-import { initStackSheets } from '../stack.js';
+import { initStackSheets } from '../stack.js?v=2';
 import {
   clear,
   currentParams,
   isAbortError,
   isAcademicYear,
   replaceUrl,
+  safeMediaUrl,
 } from './shared.js';
 import { clean, errorNote, note, teamCard } from './ui.js';
 
@@ -45,13 +46,14 @@ function init() {
   const filtersEl = document.getElementById('year-filters');
   const gridEl = document.getElementById('team-grid');
   const labelEl = document.getElementById('team-year-label');
+  const photoEl = document.getElementById('team-group-photo');
 
   if (!gridEl) {
     initStackSheets();
     return;
   }
 
-  const availableYears = new Map(); // year -> items[]
+  const availableYears = new Map(); // year -> { items, payload }
   let activeYear = '';
   let requestSeq = 0;
   let controller = null;
@@ -74,6 +76,105 @@ function init() {
       });
       filtersEl.appendChild(button);
     }
+  };
+
+  const buildPhotoPlaceholder = (year) => {
+    const box = document.createElement('div');
+    box.className = 'team-group-photo__placeholder';
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(svgNS, 'svg');
+    icon.setAttribute('class', 'icon');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'currentColor');
+    icon.setAttribute('stroke-width', '1.6');
+    icon.setAttribute('stroke-linecap', 'round');
+    icon.setAttribute('stroke-linejoin', 'round');
+    icon.setAttribute('aria-hidden', 'true');
+
+    const rect = document.createElementNS(svgNS, 'rect');
+    rect.setAttribute('x', '3');
+    rect.setAttribute('y', '5');
+    rect.setAttribute('width', '18');
+    rect.setAttribute('height', '14');
+    rect.setAttribute('rx', '2.5');
+    const circle = document.createElementNS(svgNS, 'circle');
+    circle.setAttribute('cx', '8.5');
+    circle.setAttribute('cy', '10');
+    circle.setAttribute('r', '1.5');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'm21 15-4.5-4.5a1.6 1.6 0 0 0-2.3 0L6 19');
+    icon.append(rect, circle, path);
+
+    const title = document.createElement('p');
+    title.className = 'team-group-photo__placeholder-title';
+    title.textContent = `${year} Team Photo`;
+
+    const noteEl = document.createElement('p');
+    noteEl.className = 'team-group-photo__placeholder-note';
+    noteEl.textContent = 'Group photo slot · Ready for R2 upload';
+
+    box.append(icon, title, noteEl);
+    return box;
+  };
+
+  const renderGroupPhoto = (year, payload) => {
+    if (!photoEl) return;
+    clear(photoEl);
+    if (!year) {
+      photoEl.hidden = true;
+      return;
+    }
+
+    const rawUrl =
+      payload?.group_photo_url ??
+      payload?.photo_url ??
+      payload?.group_photo?.url ??
+      payload?.meta?.group_photo_url ??
+      null;
+    // Note: safeMediaUrl() allows same-origin `/assets/...` today.
+    // Once R2 storage delivery + CSP `img-src` in public/_headers are set up,
+    // extend safeMediaUrl() (or allowlist the R2 origin here) to render remote photos.
+    const photoUrl = safeMediaUrl(rawUrl);
+    const captionText = clean(
+      payload?.group_photo_caption ?? payload?.group_photo?.caption
+    );
+    const altText =
+      clean(payload?.group_photo_alt ?? payload?.group_photo?.alt) ||
+      `Maths Club IISER Pune team, ${year}`;
+
+    const frame = document.createElement('div');
+    frame.className = 'team-group-photo__frame';
+
+    const caption = document.createElement('figcaption');
+    caption.className = 'team-group-photo__caption';
+    const left = document.createElement('span');
+    left.textContent = captionText || `Academic year ${year}`;
+    const right = document.createElement('span');
+
+    if (photoUrl) {
+      const img = document.createElement('img');
+      img.src = photoUrl;
+      img.alt = altText;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      right.textContent = `Maths Club · ${year}`;
+      img.addEventListener('error', () => {
+        clear(frame);
+        frame.appendChild(buildPhotoPlaceholder(year));
+        left.textContent = `Academic year ${year}`;
+        right.textContent = 'Upload pending';
+      });
+      frame.appendChild(img);
+    } else {
+      frame.appendChild(buildPhotoPlaceholder(year));
+      right.textContent = 'Upload pending';
+    }
+
+    caption.append(left, right);
+    photoEl.append(frame, caption);
+    photoEl.hidden = false;
   };
 
   const renderRoster = (year, items) => {
@@ -122,9 +223,10 @@ function init() {
       const resolved = clean(data?.academic_year);
       if (isAcademicYear(resolved)) {
         activeYear = resolved;
-        availableYears.set(resolved, items);
+        availableYears.set(resolved, { items, payload: data });
         renderPills();
       }
+      renderGroupPhoto(activeYear, data);
       renderRoster(activeYear, items);
     } catch (error) {
       if (isAbortError(error) || seq !== requestSeq) return;
@@ -142,7 +244,7 @@ function init() {
       const current = clean(data?.academic_year);
       const initialYear = isAcademicYear(current) ? current : '';
 
-      availableYears.set(initialYear || '', items);
+      availableYears.set(initialYear || '', { items, payload: data });
       activeYear = initialYear;
 
       // Probe previous academic years in parallel; only keep non-empty rosters.
@@ -161,7 +263,7 @@ function init() {
         const list = Array.isArray(res?.items)
           ? res.items.filter((item) => item && typeof item === 'object')
           : [];
-        if (list.length > 0) availableYears.set(year, list);
+        if (list.length > 0) availableYears.set(year, { items: list, payload: res });
         else availableYears.delete(year);
       }
 
@@ -178,6 +280,7 @@ function init() {
         await load(activeYear);
       } else {
         renderPills();
+        renderGroupPhoto(activeYear, data);
         renderRoster(activeYear, items);
       }
     } catch (error) {

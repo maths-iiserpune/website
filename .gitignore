@@ -20,3 +20,8 @@ SPEC.md
 .unslop-ui/
 gsite/
 skills-lock.json
+
+# AI Studio preview-only files (not needed for Cloudflare Pages)
+metadata.json
+package.json
+server.js

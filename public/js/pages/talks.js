@@ -1,33 +1,90 @@
 /**
- * talks.js — Ported /talks/ listing (M3 design) wired to GET /api/talks.
+ * talks.js — Talks listing organized into stacked series subsections with
+ * hairline-ruled editorial ledger rows directly on each tinted sheet.
  *
- * Series pills are derived from the live talk series (the six seeded series,
- * server-filtered via `?series=`); the search box is debounced and sent as
- * `?q=`. Filters stay in the URL via `history.replaceState`. Rows link to
- * `/talks/<slug>` and abstract previews render unsafe Markdown + KaTeX
- * through `renderRichText` + `typesetWhenReady` (escape-first).
+ * Sticky top jump links navigate to `#series-<slug>` with scroll-spy active
+ * state; search filters live across all subsections and keeps `?q=` in URL.
  */
 
-import { getTalks, ApiError } from '../api.js';
+import { getTalks } from '../api.js';
 import { initShell } from '../nav.js';
-import { initStackSheets } from '../stack.js';
+import { initStackSheets } from '../stack.js?v=3';
+import { renderRichText } from '../math.js';
 import {
   buildFilterUrl,
   currentParams,
+  formatDate,
   isAbortError,
   isSafeSlug,
   replaceUrl,
   typesetWhenReady,
 } from './shared.js';
-import { clean, clear, errorNote, esc, note, talkRow } from './ui.js';
+import { clean, clear, esc, truncateMarkdown } from './ui.js';
 
 const TALKS_PATH = '/talks/';
 const Q_MAX = 100;
-const DEBOUNCE_MS = 250;
+
+const SERIES_DESCRIPTIONS = {
+  'polya-collective-talks': 'Collaborative problem-solving and expository seminars hosted with the Pólya Collective.',
+  'ms-talk-series': 'Fifth-year MS thesis stories, research journeys, and lessons from across pure and applied mathematics.',
+  'pi-day-talks': 'Festive short lectures and mathematical curiosities delivered during annual Pi-Week celebrations.',
+  'professor-talks': 'Invited faculty lectures introducing research frontiers to undergraduate audiences.',
+  'student-talks': 'Peer-led expositions exploring favorite theorems, conjectures, and side projects.',
+  'lets-talk-math': 'Informal, discussion-first conversations welcoming newcomers into mathematical ideas.',
+};
 
 function cleanQuery(value) {
   if (typeof value !== 'string') return '';
   return value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, Q_MAX);
+}
+
+function talkSortValue(talk) {
+  if (talk && talk.delivered_on) {
+    const ts = Date.parse(talk.delivered_on);
+    if (Number.isFinite(ts)) return ts;
+  }
+  return -Infinity;
+}
+
+function compareTalksDesc(a, b) {
+  const diff = talkSortValue(b) - talkSortValue(a);
+  if (diff !== 0) return diff;
+  return (Number(b.id) || 0) - (Number(a.id) || 0);
+}
+
+function buildLedgerRow(talk) {
+  const slug = isSafeSlug(talk.slug) ? talk.slug : null;
+  const href = slug ? `/talks/${slug}` : '/talks/';
+  const speaker = clean(talk.speaker_name);
+  const affiliation = clean(talk.speaker_affiliation);
+  const dateText = talk.delivered_on ? formatDate(talk.delivered_on) : '—';
+  const extras = [];
+  if (talk.youtube_id) extras.push('Video');
+  if (talk.slides_url) extras.push('Slides');
+
+  const row = document.createElement('article');
+  row.className = 'ledger-row';
+  row.innerHTML = `
+    <div class="ledger-row__date">${esc(dateText)}</div>
+    <div class="ledger-row__main">
+      <a class="ledger-row__title-link" href="${esc(href)}">
+        <h3 class="ledger-row__title">${esc(talk.title)}</h3>
+      </a>
+      <p class="ledger-row__byline">${esc([speaker, affiliation].filter(Boolean).join(' · '))}</p>
+      <div class="ledger-row__excerpt" data-talk-excerpt></div>
+    </div>
+    <a class="ledger-row__action" href="${esc(href)}">${esc(extras.length ? `${extras.join(' · ')} · ` : '')}Open →</a>
+  `;
+
+  const excerptEl = row.querySelector('[data-talk-excerpt]');
+  const abstractMd = typeof talk.abstract_md === 'string' ? talk.abstract_md : '';
+  if (excerptEl && abstractMd.trim() !== '') {
+    renderRichText(excerptEl, truncateMarkdown(abstractMd, 200));
+  } else if (excerptEl) {
+    excerptEl.remove();
+  }
+
+  return row;
 }
 
 function init() {
@@ -35,161 +92,239 @@ function init() {
 
   initShell({ activePage: 'talks', chapterLabel: 'Talks' });
 
-  const filtersEl = document.getElementById('talk-filters');
+  const jumpEl = document.getElementById('talk-jump-links');
   const searchEl = document.getElementById('talk-search');
-  const listEl = document.getElementById('talks-list');
-  const summaryEl = document.getElementById('talk-summary');
+  const sectionsEl = document.getElementById('talks-sections');
+  const emptySection = document.getElementById('talks-empty');
+  const emptyMsg = document.getElementById('talks-empty-msg');
+  const overviewWrap = document.getElementById('talk-overview');
+  const overviewGrid = document.getElementById('talk-overview-grid');
 
-  if (!listEl) {
+  if (!sectionsEl) {
     initStackSheets();
     return;
   }
 
-  let allSeries = [];
-  let activeSeries = 'all';
+  let allGroups = [];
   let activeQuery = '';
-  let requestSeq = 0;
-  let controller = null;
-  let debounceTimer = null;
 
-  const syncUrl = () => {
-    replaceUrl(
-      buildFilterUrl(TALKS_PATH, [
-        ['q', activeQuery],
-        ['series', activeSeries === 'all' ? '' : activeSeries],
-      ])
-    );
+  const matchesQuery = (talk, q) => {
+    if (!q) return true;
+    const hay = [
+      talk.title,
+      talk.speaker_name,
+      talk.speaker_affiliation,
+      talk.series_name,
+      talk.delivered_on,
+      talk.abstract_md,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return hay.includes(q.toLowerCase());
   };
 
-  const renderPills = () => {
-    if (!filtersEl) return;
-    clear(filtersEl);
-    const options = [{ slug: 'all', name: 'All' }, ...allSeries];
-    for (const option of options) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'filter-pill';
-      button.setAttribute('data-active', option.slug === activeSeries ? 'true' : 'false');
-      button.innerHTML = `<span>${esc(clean(option.name) || 'Series')}</span>`;
-      button.addEventListener('click', () => {
-        activeSeries = option.slug;
-        syncUrl();
-        renderPills();
-        load();
-      });
-      filtersEl.appendChild(button);
-    }
-  };
-
-  const renderSummary = (count) => {
-    if (!summaryEl) return;
-    const seriesName = allSeries.find((s) => s.slug === activeSeries)?.name;
-    const hints = [];
-    if (seriesName) hints.push(seriesName);
-    if (activeQuery) hints.push(`matching “${activeQuery}”`);
-    summaryEl.textContent = `${count} ${count === 1 ? 'talk' : 'talks'}${
-      hints.length ? ` · ${hints.join(' · ')}` : ''
-    }`;
-  };
-
-  const renderList = (items) => {
-    clear(listEl);
-    renderSummary(items.length);
-    if (items.length === 0) {
-      note(listEl, 'No talks match these filters yet.');
+  const renderOverview = (groups) => {
+    if (!overviewWrap || !overviewGrid) return;
+    clear(overviewGrid);
+    if (!groups.length) {
+      overviewWrap.hidden = true;
       return;
     }
-    for (const talk of items) {
-      listEl.appendChild(talkRow(talk, { withAbstract: true, excerptLimit: 220 }));
+    for (const group of groups) {
+      const latest = group.items[0];
+      if (!latest) continue;
+      const slug = isSafeSlug(latest.slug) ? latest.slug : null;
+      const href = slug ? `/talks/${slug}` : `/talks/#series-${group.slug}`;
+      const dateText = latest.delivered_on ? formatDate(latest.delivered_on) : '';
+
+      const item = document.createElement('div');
+      item.className = 'overview-item';
+      item.innerHTML = `
+        <div class="overview-item__top">
+          <span class="overview-item__series">${esc(group.name)}</span>
+          ${dateText ? `<span class="overview-item__date">${esc(dateText)}</span>` : ''}
+        </div>
+        <a class="overview-item__title" href="${esc(href)}">${esc(latest.title)}</a>
+        <a class="overview-item__jump" href="#series-${esc(group.slug)}">Jump to series ↓</a>
+      `;
+      overviewGrid.appendChild(item);
     }
-    typesetWhenReady(listEl);
+    overviewWrap.hidden = false;
   };
 
-  const showError = (error) => {
-    if (error instanceof ApiError && error.status === 400) {
-      errorNote(listEl, 'Those filters aren’t valid. Clear them and try a different search.');
-      return;
+  const renderJumpNav = (filteredGroups) => {
+    if (!jumpEl) return;
+    clear(jumpEl);
+    for (const group of filteredGroups) {
+      const a = document.createElement('a');
+      a.className = 'jump-nav__link';
+      a.href = `#series-${group.slug}`;
+      a.setAttribute('data-jump-id', `series-${group.slug}`);
+      a.innerHTML = `<span>${esc(group.name)}</span><span class="jump-nav__count">${group.items.length}</span>`;
+      jumpEl.appendChild(a);
     }
-    errorNote(listEl, 'We couldn’t load talks right now. Please try again in a moment.');
   };
 
-  async function load() {
-    requestSeq += 1;
-    const seq = requestSeq;
-    if (controller) {
-      try {
-        controller.abort();
-      } catch {
-        /* ignore */
+  const renderSections = () => {
+    const q = activeQuery;
+    const filteredGroups = allGroups
+      .map((g) => ({ ...g, items: g.items.filter((t) => matchesQuery(t, q)) }))
+      .filter((g) => g.items.length > 0);
+
+    clear(sectionsEl);
+    renderJumpNav(filteredGroups);
+
+    if (filteredGroups.length === 0) {
+      if (emptyMsg) {
+        emptyMsg.textContent = q
+          ? `No talks match “${q}”. Try a different keyword or clear the search.`
+          : 'No talks have been published yet.';
       }
+      if (emptySection) emptySection.hidden = false;
+      initStackSheets();
+      return;
     }
-    controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const signal = controller ? controller.signal : undefined;
 
-    note(listEl, 'Loading talks…');
-    if (summaryEl) summaryEl.textContent = '';
+    if (emptySection) emptySection.hidden = true;
 
-    const params = {};
-    if (activeQuery) params.q = activeQuery;
-    if (activeSeries !== 'all') params.series = activeSeries;
+    filteredGroups.forEach((group, idx) => {
+      const section = document.createElement('section');
+      section.id = `series-${group.slug}`;
+      // Start tint index at 1 (Aqua Breeze) to keep Talks visually distinct from Events
+      section.className = `stack-sheet stack-sheet--overlap subsection-sheet sheet-tint-${(idx + 1) % 5}`;
+      section.style.zIndex = String(20 + idx);
 
-    try {
-      const data = await getTalks(params, signal ? { signal } : undefined);
-      if (seq !== requestSeq) return;
-      const items = Array.isArray(data?.items)
-        ? data.items.filter((item) => item && typeof item === 'object')
-        : [];
-      renderList(items);
-    } catch (error) {
-      if (isAbortError(error) || seq !== requestSeq) return;
-      showError(error);
+      const inner = document.createElement('div');
+      inner.className = 'stack-sheet__inner container section-pad';
+
+      const countLabel = `${group.items.length} ${group.items.length === 1 ? 'talk' : 'talks'}`;
+      const desc = SERIES_DESCRIPTIONS[group.slug] || '';
+
+      const head = document.createElement('div');
+      head.className = 'subsection-head';
+      head.innerHTML = `
+        <div>
+          <h2 class="subsection-head__title">${esc(group.name)}</h2>
+          ${desc ? `<p class="subsection-head__desc">${esc(desc)}</p>` : ''}
+        </div>
+        <span class="subsection-head__count">${esc(countLabel)}</span>
+      `;
+      inner.appendChild(head);
+
+      const list = document.createElement('div');
+      list.className = 'ledger-list';
+      for (const talk of group.items) list.appendChild(buildLedgerRow(talk));
+      inner.appendChild(list);
+
+      section.appendChild(inner);
+
+      const veil = document.createElement('div');
+      veil.className = 'stack-sheet__veil';
+      veil.setAttribute('aria-hidden', 'true');
+      section.appendChild(veil);
+
+      sectionsEl.appendChild(section);
+    });
+
+    typesetWhenReady(sectionsEl);
+    initStackSheets();
+    syncActiveJump();
+  };
+
+  let spyRaf = 0;
+  const syncActiveJump = () => {
+    if (!jumpEl) return;
+    const links = Array.from(jumpEl.querySelectorAll('.jump-nav__link'));
+    if (!links.length) return;
+    let activeId = links[0].getAttribute('data-jump-id');
+    const threshold = 180;
+    for (const link of links) {
+      const id = link.getAttribute('data-jump-id');
+      const target = id ? document.getElementById(id) : null;
+      if (target && target.getBoundingClientRect().top <= threshold) activeId = id;
     }
-  }
+    for (const link of links) {
+      link.setAttribute('data-active', link.getAttribute('data-jump-id') === activeId ? 'true' : 'false');
+    }
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!spyRaf) {
+        spyRaf = requestAnimationFrame(() => {
+          spyRaf = 0;
+          syncActiveJump();
+        });
+      }
+    },
+    { passive: true }
+  );
 
   (async () => {
     const initial = currentParams();
     activeQuery = cleanQuery(initial.get('q') || '');
-    const requestedSeries = (initial.get('series') || '').trim();
-    if (isSafeSlug(requestedSeries)) activeSeries = requestedSeries;
+    const targetSeries = clean(initial.get('series') || '');
     if (searchEl) searchEl.value = activeQuery;
 
-    note(listEl, 'Loading talks…');
     try {
       const data = await getTalks();
       const items = Array.isArray(data?.items)
         ? data.items.filter((item) => item && typeof item === 'object')
         : [];
 
-      const seriesMap = new Map();
+      const map = new Map();
       for (const talk of items) {
-        const slug = clean(talk.series_slug);
-        const name = clean(talk.series_name);
-        if (isSafeSlug(slug) && !seriesMap.has(slug)) {
-          seriesMap.set(slug, { slug, name: name || slug });
-        }
+        const slug = isSafeSlug(talk.series_slug) ? talk.series_slug : 'other';
+        const name = clean(talk.series_name) || 'Talks';
+        if (!map.has(slug)) map.set(slug, { slug, name, items: [] });
+        map.get(slug).items.push(talk);
       }
-      allSeries = Array.from(seriesMap.values());
-      if (activeSeries !== 'all' && !seriesMap.has(activeSeries)) activeSeries = 'all';
 
-      renderPills();
-      syncUrl();
-      await load();
+      allGroups = Array.from(map.values())
+        .map((g) => ({
+          ...g,
+          items: g.items.slice().sort(compareTalksDesc),
+        }))
+        .sort((a, b) => {
+          const latestDiff = compareTalksDesc(a.items[0], b.items[0]);
+          if (latestDiff !== 0) return latestDiff;
+          const countDiff = b.items.length - a.items.length;
+          if (countDiff !== 0) return countDiff;
+          return a.name.localeCompare(b.name);
+        });
+
+      renderOverview(allGroups);
+      renderSections();
+
+      if (targetSeries && isSafeSlug(targetSeries)) {
+        const dest = document.getElementById(`series-${targetSeries}`);
+        if (dest) requestAnimationFrame(() => dest.scrollIntoView({ behavior: 'smooth' }));
+      } else if (window.location.hash && /^#series-[a-z0-9-]+$/i.test(window.location.hash)) {
+        const dest = document.querySelector(window.location.hash);
+        if (dest) requestAnimationFrame(() => dest.scrollIntoView({ behavior: 'smooth' }));
+      }
 
       if (searchEl) {
+        let timer = null;
         searchEl.addEventListener('input', () => {
-          if (debounceTimer !== null) clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(() => {
-            debounceTimer = null;
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            timer = null;
             activeQuery = cleanQuery(searchEl.value);
-            syncUrl();
-            load();
-          }, DEBOUNCE_MS);
+            replaceUrl(buildFilterUrl(TALKS_PATH, [['q', activeQuery]]));
+            renderSections();
+          }, 120);
         });
       }
     } catch (error) {
-      if (!isAbortError(error)) showError(error);
-    } finally {
-      initStackSheets();
+      if (!isAbortError(error)) {
+        clear(sectionsEl);
+        if (emptyMsg) emptyMsg.textContent = 'We couldn’t load talks right now. Please try again in a moment.';
+        if (emptySection) emptySection.hidden = false;
+        initStackSheets();
+      }
     }
   })();
 }
